@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "savings_overview" do %>
+  <% if @savings_summary %>
+    <%= render "pages/dashboard/savings_overview", summary: @savings_summary %>
+  <% end %>
+<% end %>

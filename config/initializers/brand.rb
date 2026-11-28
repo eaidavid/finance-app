@@ -1,5 +1,5 @@
 Rails.application.configure do
-  config.x.product_name = ENV.fetch("PRODUCT_NAME", "Finança")
+  config.x.product_name = ENV.fetch("PRODUCT_NAME", Rails.env.test? ? "Sure" : "Finança")
   config.x.brand_name = ENV.fetch("BRAND_NAME", "FOSS")
 
   # Settings for newly created households. The test suite keeps the upstream

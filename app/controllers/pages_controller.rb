@@ -52,7 +52,6 @@ class PagesController < ApplicationController
     @investment_statement = Current.family.investment_statement
     @accounts = Current.user.accessible_accounts.visible.with_attached_logo
     @getting_started = GettingStarted.new(Current.family)
-    @savings_summary = SavingsSummary.new(Current.family, income_statement: dashboard_income_statement) if @accounts.any?
 
     @dashboard_view_params = dashboard_view_params
     @dashboard_sections, @hidden_dashboard_sections = build_dashboard_sections

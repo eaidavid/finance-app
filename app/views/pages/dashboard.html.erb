@@ -64,8 +64,13 @@
     <%= render "pages/dashboard/getting_started", getting_started: @getting_started %>
   <% end %>
 
-  <% if @savings_summary && !@customizing_dashboard %>
-    <%= render "pages/dashboard/savings_overview", summary: @savings_summary %>
+  <% if accessible_accounts.any? && !@customizing_dashboard %>
+    <%= turbo_frame_tag "savings_overview", src: dashboard_savings_path, target: "_top" do %>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6" aria-busy="true">
+        <div class="lg:col-span-2 h-64 rounded-2xl bg-hero animate-pulse motion-reduce:animate-none"></div>
+        <div class="h-64 rounded-xl bg-container shadow-border-xs"></div>
+      </div>
+    <% end %>
   <% end %>
 
   <% if accessible_accounts.any? %>
