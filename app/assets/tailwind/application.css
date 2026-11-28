@@ -2,7 +2,7 @@
 
 @import "./sure-design-system.css";
 
-@import "./geist-font.css";
+@import "./linho-fonts.css";
 @import "./geist-mono-font.css";
 
 @plugin "@tailwindcss/typography";

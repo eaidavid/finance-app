@@ -5,12 +5,13 @@
  */
 
 @theme {
-  --font-sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-display: 'Instrument Sans Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-white: #ffffff;
-  --color-black: #0B0B0B;
+  --color-black: #0A110D;
   --color-success: var(--color-green-700);
   --color-warning: var(--color-yellow-600);
   --color-destructive: var(--color-red-500);
@@ -30,17 +31,17 @@
   --color-nav-indicator: var(--color-black);
   --color-toggle-track: var(--color-gray-300);
   --color-destructive-subtle: var(--color-red-200);
-  --color-gray-25: #FAFAFA;
-  --color-gray-50: #F7F7F7;
-  --color-gray-100: #F0F0F0;
-  --color-gray-200: #E7E7E7;
-  --color-gray-300: #CFCFCF;
-  --color-gray-400: #9E9E9E;
-  --color-gray-500: #737373;
-  --color-gray-600: #5C5C5C;
-  --color-gray-700: #363636;
-  --color-gray-800: #242424;
-  --color-gray-900: #171717;
+  --color-gray-25: #FAFBFA;
+  --color-gray-50: #F6F7F5;
+  --color-gray-100: #EEF1EE;
+  --color-gray-200: #E3E7E3;
+  --color-gray-300: #CBD2CC;
+  --color-gray-400: #9AA49D;
+  --color-gray-500: #66736B;
+  --color-gray-600: #4E5A53;
+  --color-gray-700: #2F3A34;
+  --color-gray-800: #1D2722;
+  --color-gray-900: #0F1A14;
   --color-gray: var(--color-gray-500);
   --color-gray-tint-5: --alpha(var(--color-gray-500) / 5%);
   --color-gray-tint-10: --alpha(var(--color-gray-500) / 10%);
@@ -79,17 +80,17 @@
   --color-red-900: #7E0707;
   --color-red-tint-5: --alpha(var(--color-red-500) / 5%);
   --color-red-tint-10: --alpha(var(--color-red-500) / 10%);
-  --color-green-25: #F6FEF9;
-  --color-green-50: #ECFDF3;
-  --color-green-100: #D1FADF;
-  --color-green-200: #A6F4C5;
-  --color-green-300: #6CE9A6;
-  --color-green-400: #32D583;
-  --color-green-500: #12B76A;
-  --color-green-600: #10A861;
-  --color-green-700: #078C52;
-  --color-green-800: #05603A;
-  --color-green-900: #054F31;
+  --color-green-25: #F3FAF6;
+  --color-green-50: #E6F4ED;
+  --color-green-100: #C8E8D8;
+  --color-green-200: #9DD5BA;
+  --color-green-300: #69BF98;
+  --color-green-400: #3FA87D;
+  --color-green-500: #1F9168;
+  --color-green-600: #13845F;
+  --color-green-700: #0E7C5A;
+  --color-green-800: #0B6448;
+  --color-green-900: #084A36;
   --color-green-tint-5: --alpha(var(--color-green-500) / 5%);
   --color-green-tint-10: --alpha(var(--color-green-500) / 10%);
   --color-yellow-25: #FFFCF5;
@@ -196,8 +197,8 @@
   --color-orange-tint-10: --alpha(var(--color-orange-500) / 10%);
   --budget-unused-fill: var(--color-gray-200);
   --budget-unallocated-fill: var(--color-gray-50);
-  --border-radius-md: 8px;
-  --border-radius-lg: 10px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 14px;
   --shadow-xs: 0px 1px 2px 0px --alpha(var(--color-black) / 6%);
   --shadow-sm: 0px 1px 6px 0px --alpha(var(--color-black) / 6%);
   --shadow-md: 0px 4px 8px -2px --alpha(var(--color-black) / 6%);
@@ -239,6 +240,19 @@
   --utility-tab-item-active: var(--color-white);
   --utility-tab-item-hover: var(--color-gray-200);
   --utility-tab-bg-group: var(--color-gray-50);
+  --utility-bg-brand: var(--color-green-700);
+  --utility-bg-brand-hover: var(--color-green-800);
+  --utility-bg-brand-subtle: var(--color-green-50);
+  --utility-text-brand: var(--color-green-700);
+  --utility-text-on-brand: var(--color-white);
+  --utility-border-brand: var(--color-green-700);
+  --utility-bg-hero: var(--color-gray-900);
+  --utility-text-on-hero: var(--color-gray-25);
+  --utility-text-on-hero-subdued: var(--color-alpha-white-700);
+  --utility-bg-hero-track: var(--color-alpha-white-200);
+  --utility-bg-hero-accent: var(--color-green-300);
+  --utility-text-hero-accent: var(--color-green-200);
+  --utility-border-hero: var(--color-alpha-white-200);
 
   @keyframes stroke-fill {
     0% { stroke-dashoffset: 43.9822971503; }
@@ -309,6 +323,19 @@
     --utility-tab-item-active: var(--color-gray-700);
     --utility-tab-item-hover: var(--color-gray-800);
     --utility-tab-bg-group: var(--color-alpha-black-700);
+    --utility-bg-brand: var(--color-green-400);
+    --utility-bg-brand-hover: var(--color-green-300);
+    --utility-bg-brand-subtle: var(--color-green-900);
+    --utility-text-brand: var(--color-green-300);
+    --utility-text-on-brand: var(--color-gray-900);
+    --utility-border-brand: var(--color-green-400);
+    --utility-bg-hero: var(--color-green-900);
+    --utility-text-on-hero: var(--color-gray-25);
+    --utility-text-on-hero-subdued: var(--color-alpha-white-700);
+    --utility-bg-hero-track: var(--color-alpha-white-200);
+    --utility-bg-hero-accent: var(--color-green-300);
+    --utility-text-hero-accent: var(--color-green-200);
+    --utility-border-hero: var(--color-alpha-white-200);
   }
 }
 
@@ -501,4 +528,69 @@
 @utility tab-bg-group {
   @apply bg-gray-50;
   @apply bg-(--utility-tab-bg-group);
+}
+
+@utility bg-brand {
+  @apply bg-green-700;
+  @apply bg-(--utility-bg-brand);
+}
+
+@utility bg-brand-hover {
+  @apply bg-green-800;
+  @apply bg-(--utility-bg-brand-hover);
+}
+
+@utility bg-brand-subtle {
+  @apply bg-green-50;
+  @apply bg-(--utility-bg-brand-subtle);
+}
+
+@utility text-brand {
+  @apply text-green-700;
+  @apply text-(--utility-text-brand);
+}
+
+@utility text-on-brand {
+  @apply text-white;
+  @apply text-(--utility-text-on-brand);
+}
+
+@utility border-brand {
+  @apply border-green-700;
+  @apply border-(--utility-border-brand);
+}
+
+@utility bg-hero {
+  @apply bg-gray-900;
+  @apply bg-(--utility-bg-hero);
+}
+
+@utility text-on-hero {
+  @apply text-gray-25;
+  @apply text-(--utility-text-on-hero);
+}
+
+@utility text-on-hero-subdued {
+  @apply text-alpha-white-700;
+  @apply text-(--utility-text-on-hero-subdued);
+}
+
+@utility bg-hero-track {
+  @apply bg-alpha-white-200;
+  @apply bg-(--utility-bg-hero-track);
+}
+
+@utility bg-hero-accent {
+  @apply bg-green-300;
+  @apply bg-(--utility-bg-hero-accent);
+}
+
+@utility text-hero-accent {
+  @apply text-green-200;
+  @apply text-(--utility-text-hero-accent);
+}
+
+@utility border-hero {
+  @apply border-alpha-white-200;
+  @apply border-(--utility-border-hero);
 }

@@ -4,8 +4,8 @@
 class DS::Buttonish < DesignSystemComponent
   VARIANTS = {
     primary: {
-      container_classes: "text-inverse bg-inverse hover:bg-inverse-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
-      icon_classes: "text-inverse"
+      container_classes: "text-on-brand bg-brand hover:bg-brand-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
+      icon_classes: "text-on-brand"
     },
     secondary: {
       container_classes: "text-primary bg-gray-200 theme-dark:bg-gray-700 hover:bg-gray-300 theme-dark:hover:bg-gray-600 disabled:bg-gray-200 theme-dark:disabled:bg-gray-600",
@@ -125,8 +125,10 @@ class DS::Buttonish < DesignSystemComponent
   def icon_color
     # Map variant to icon color for the icon helper
     case variant
-    when :primary, :icon_inverse
+    when :icon_inverse
       :white
+    when :primary
+      :current
     when :destructive, :outline_destructive
       :destructive
     when :accent, :outline_muted
