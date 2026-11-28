@@ -1,0 +1,47 @@
+---
+en:
+  pages:
+    dashboard:
+      greeting:
+        morning: "Good morning, %{name}"
+        afternoon: "Good afternoon, %{name}"
+        evening: "Good evening, %{name}"
+      savings_subtitle: "See what's left this month and where you can save"
+      savings_overview:
+        title: "Left over in %{month}"
+        no_income_yet: "No income recorded this month yet. Add your paycheck to see how much you're saving."
+        rate_positive: "You've kept %{rate} of your income so far."
+        rate_negative: "Spending is above income this month. See the savings tip to rebalance."
+        days_left:
+          zero: "Last day of the month"
+          one: "1 day left"
+          other: "%{count} days left"
+        target_label: "Goal: save %{rate} of income"
+        target_progress: "%{percent} of the goal"
+        target_reached: "Goal reached!"
+        target_aria: "Progress toward this month's savings goal"
+        income: "Income"
+        expenses: "Expenses"
+        compare_title: "Compared with the same point in %{month}"
+        compare_better: "You're saving more than in %{month}."
+        compare_worse: "You're saving less than in %{month}."
+        tip_title: "Savings tip"
+        tip_body_html: "Your biggest spending category in %{month} was %{category} (%{spent}). Cutting it by 10% would leave %{saving} more in your pocket every month."
+        tip_action: "Set a limit"
+      getting_started:
+        title: "Getting started"
+        description: "Four steps so the app can show where your money goes and how much you can save."
+        progress: "%{done} of %{total} done"
+        steps:
+          account:
+            title: "Add your accounts"
+            description: "Checking, savings and credit cards. Their balances make up your net worth."
+          transactions:
+            title: "Bring in transactions"
+            description: "Import your bank statement (CSV or OFX) or add spending by hand."
+          budget:
+            title: "Set a budget"
+            description: "Pick a limit per category. The app tells you when you get close."
+          goal:
+            title: "Create a goal"
+            description: "Emergency fund, a trip, a new car. Set money aside every month and track it."
