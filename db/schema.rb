@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_190100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3061,7 +3061,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.integer "sessions_count", default: 0, null: false
     t.datetime "set_onboarding_goals_at"
     t.datetime "set_onboarding_preferences_at"
-    t.boolean "show_ai_sidebar", default: true
+    t.boolean "show_ai_sidebar", default: false
     t.boolean "show_sidebar", default: true
     t.string "theme", default: "system"
     t.string "ui_layout"

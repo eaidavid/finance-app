@@ -1,3 +1,45 @@
+# Finança
+
+App de finanças pessoais em português, com foco em **economizar**: mostra quanto sobrou no mês,
+quanto da renda você está guardando, onde dá para cortar e como chegar nas suas metas.
+
+Baseado no [Sure](https://github.com/we-promise/sure) (fork comunitário do Maybe Finance), sob a
+licença AGPL-3.0. Veja `NOTICE.md`.
+
+## O que muda em relação ao Sure
+
+- **Visual Linho**: fundo off-white, verde-esmeralda como cor de destaque, tipografia Inter e
+  Instrument Sans, cartão principal escuro. Tudo definido em `design/tokens/sure.tokens.json`.
+- **Início focado em economia**: quanto sobrou no mês, taxa de poupança, meta de guardar 20% da
+  renda, comparação com o mesmo ponto do mês anterior e uma dica de corte baseada nos seus gastos.
+- **Primeiros passos**: checklist que guia quem está começando (contas, transações, orçamento, meta).
+- **Telas autoexplicativas**: cada tela principal tem um guia "Como funciona" em 3 passos, que pode
+  ser recolhido.
+- **Brasil por padrão**: português, real (R$), datas dd/mm/aaaa e fuso de São Paulo para novas
+  famílias (ajustável pelas variáveis `DEFAULT_CURRENCY`, `DEFAULT_LOCALE`, `DEFAULT_COUNTRY`,
+  `DEFAULT_DATE_FORMAT` e `DEFAULT_TIMEZONE`).
+
+## Rodando localmente
+
+Requisitos: Ruby (versão em `.ruby-version`), Node 22, PostgreSQL 16 e Redis.
+
+```bash
+cp .env.local.example .env.local   # ajuste POSTGRES_USER / POSTGRES_PASSWORD
+bin/setup
+bin/dev
+```
+
+Acesse http://localhost:3000. Para ver o app com dados de exemplo: `bin/rails demo_data:default`
+(usuário `user@example.com`, senha `Password1!`).
+
+## Segurança
+
+Herdada do Sure e verificada a cada mudança: senhas com bcrypt, verificação em duas etapas (TOTP)
+e chaves de acesso (passkeys), limite de tentativas de login (rack-attack), dados pessoais
+criptografados no banco (Active Record Encryption) e análise estática com Brakeman.
+
+---
+
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/we-promise/sure)
 [![View performance data on Skylight](https://badges.skylight.io/typical/s6PEZSKwcklL.svg)](https://oss.skylight.io/app/applications/s6PEZSKwcklL)
 [![Dosu](https://raw.githubusercontent.com/dosu-ai/assets/main/dosu-badge.svg)](https://app.dosu.dev/a72bdcfd-15f5-4edc-bd85-ea0daa6c3adc/ask)
