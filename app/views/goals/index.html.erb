@@ -11,6 +11,8 @@
     <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
   </header>
 
+  <%= render DS::PageGuide.new(key: "goals", title: t("guides.goals.title"), steps: t("guides.goals.steps")) %>
+
   <% if @counts["all"].zero? %>
     <%= render "empty_state", linkable_account_count: @linkable_account_count %>
   <% else %>

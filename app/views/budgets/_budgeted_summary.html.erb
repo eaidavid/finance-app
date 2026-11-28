@@ -41,10 +41,10 @@
     <div>
       <div class="flex h-1.5 mb-3 gap-1">
         <% if budget.available_to_spend.negative? %>
-          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= 100 - budget.overage_percent %>%"></div>
+          <div class="rounded-md h-1.5 bg-brand" style="width: <%= 100 - budget.overage_percent %>%"></div>
           <div class="rounded-md h-1.5 bg-destructive" style="width: <%= budget.overage_percent %>%"></div>
         <% else %>
-          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= budget.percent_of_budget_spent %>%"></div>
+          <div class="rounded-md h-1.5 bg-brand" style="width: <%= budget.percent_of_budget_spent %>%"></div>
           <div class="rounded-md h-1.5 bg-surface-inset" style="width: <%= 100 - budget.percent_of_budget_spent %>%"></div>
         <% end %>
       </div>

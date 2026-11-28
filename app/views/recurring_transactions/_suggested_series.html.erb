@@ -24,7 +24,7 @@
       <% row.with_actions do %>
         <%= render DS::Link.new(
           text: confirm,
-          variant: "primary",
+          variant: "outline",
           href: confirm_recurring_transaction_path(suggestion),
           method: :post
         ) %>

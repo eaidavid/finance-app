@@ -28,6 +28,8 @@
       <% end %>
     </header>
 
+    <%= render DS::PageGuide.new(key: "reports", title: t("guides.reports.title"), steps: t("guides.reports.steps")) %>
+
     <%# Period Navigation Tabs %>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <%= render DS::SegmentedControl.new(aria_label: t("reports.index.period_aria", default: "Report period"), class: "max-w-full overflow-x-auto no-scrollbar") do |sc| %>

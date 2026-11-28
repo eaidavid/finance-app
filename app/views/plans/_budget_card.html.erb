@@ -47,7 +47,7 @@
 
   <% if budget.initialized? %>
     <div class="flex items-baseline gap-2">
-      <span class="text-3xl font-medium text-primary tabular-nums privacy-sensitive">
+      <span class="text-3xl font-medium text-primary tabular-nums whitespace-nowrap privacy-sensitive">
         <%= format_money(budget.actual_spending_money) %>
       </span>
       <span class="text-sm text-subdued privacy-sensitive">
@@ -59,7 +59,7 @@
     </p>
 
     <div class="h-1.5 bg-container-inset rounded-full overflow-hidden">
-      <div class="h-full rounded-full <%= budget.available_to_spend.negative? ? "bg-destructive" : "bg-inverse" %>"
+      <div class="h-full rounded-full <%= budget.available_to_spend.negative? ? "bg-destructive" : "bg-brand" %>"
            style="inline-size: <%= budget.percent_of_budget_spent.clamp(0, 100).round(1) %>%"></div>
     </div>
 
