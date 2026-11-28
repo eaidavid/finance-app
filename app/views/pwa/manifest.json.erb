@@ -41,11 +41,18 @@
       "purpose": "maskable"
     }
   ],
+  "id": "/",
+  "lang": "<%= I18n.locale %>",
   "start_url": "/",
   "display": "standalone",
   "scope": "/",
-  "orientation": "any",
-  "description": "<%= j product_name %> is your personal finance assistant.",
+  "orientation": "portrait-primary",
+  "description": "<%= j t("pwa.manifest.description", product: product_name) %>",
+  "categories": ["finance"],
+  "shortcuts": [
+    { "name": "<%= j t("pwa.manifest.shortcuts.budgets") %>", "url": "/budgets", "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }] },
+    { "name": "<%= j t("pwa.manifest.shortcuts.transactions") %>", "url": "/transactions", "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }] }
+  ],
   "theme_color": "#F6F7F5",
   "background_color": "#F6F7F5"
 }

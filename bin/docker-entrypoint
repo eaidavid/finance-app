@@ -10,6 +10,17 @@ else
     || echo "WARNING: jemalloc not found at $JEMALLOC, skipping"
 fi
 
+# Hosted platforms (Vercel with Supabase and Upstash) inject their own
+# variable names. Map them to the ones the app reads, without overriding
+# anything set explicitly. libpq rejects the pooler's extra query parameters,
+# so only the TLS requirement is kept.
+if [ -z "${DATABASE_URL}" ] && [ -n "${POSTGRES_URL_NON_POOLING}" ]; then
+  export DATABASE_URL="${POSTGRES_URL_NON_POOLING%%\?*}?sslmode=require"
+fi
+if [ -z "${REDIS_URL}" ] && [ -n "${KV_URL}" ]; then
+  export REDIS_URL="${KV_URL}"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   ./bin/rails db:prepare

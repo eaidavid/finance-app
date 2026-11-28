@@ -1,0 +1,8 @@
+---
+en:
+  pwa:
+    manifest:
+      description: "%{product} is your personal finance assistant."
+      shortcuts:
+        budgets: "Budget"
+        transactions: "Transactions"

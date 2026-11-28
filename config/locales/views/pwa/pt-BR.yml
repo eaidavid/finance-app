@@ -1,0 +1,8 @@
+---
+pt-BR:
+  pwa:
+    manifest:
+      description: "%{product}: controle de gastos, orçamento e metas para sobrar mais todo mês."
+      shortcuts:
+        budgets: "Orçamento"
+        transactions: "Extrato"
