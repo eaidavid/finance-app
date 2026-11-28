@@ -10,6 +10,13 @@ pt-BR:
       release_highlight:
         title: Novidades
         done: Entendi
+      nav_mobile:
+        home: "Início"
+        transactions: "Extrato"
+        plan: "Metas"
+        reports: "Relatórios"
+        profile: "Perfil"
+        aria: "Navegação principal"
       nav:
         assistant: Assistente
         bills: Contas a pagar
@@ -25,18 +32,10 @@ pt-BR:
       no_account: Novo no %{product_name}?
       sign_in: Entrar
       sign_up: Criar conta
-      headline: "Saiba para onde vai cada real e guarde mais todo mês."
-      benefits:
-        see_left: "Veja quanto sobrou no mês e quanto da sua renda você está guardando."
-        set_limits: "Defina limites por categoria e receba dicas de onde cortar."
-        reach_goals: "Junte dinheiro para a reserva de emergência, a viagem ou o apartamento."
+      headline: "Seu dinheiro, organizado. Sobra mais todo mês."
       sample_label: "Sobrou em novembro"
       sample_badge: "Exemplo"
       sample_amount: "R$ 1.284,10"
-      sample_caption: "75% da meta de guardar 20% da renda"
-      welcome_back: "Que bom ter você de volta"
-      create_account: "Comece a organizar seu dinheiro"
-      form_subtitle: "Seus dados ficam protegidos com criptografia e verificação em duas etapas."
     auth.sign_up:
       existing_account: Já tem uma conta?
       no_account: Novo no %{product_name}?

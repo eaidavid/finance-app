@@ -9,14 +9,6 @@
 
       <div class="space-y-8 max-w-md">
         <h1 class="font-display text-4xl xl:text-5xl font-semibold leading-tight tracking-tight text-balance"><%= t("layouts.auth.headline") %></h1>
-        <ul class="space-y-4">
-          <% %w[see_left set_limits reach_goals].each do |key| %>
-            <li class="flex gap-3">
-              <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-hero-track flex items-center justify-center text-hero-accent"><%= icon("check", size: "xs", color: "current") %></span>
-              <span class="text-base text-on-hero-subdued"><%= t("layouts.auth.benefits.#{key}") %></span>
-            </li>
-          <% end %>
-        </ul>
       </div>
 
       <div class="rounded-2xl border border-hero p-5 space-y-3 max-w-sm" aria-hidden="true">
@@ -26,21 +18,14 @@
         </div>
         <p class="font-display text-3xl font-semibold tabular-nums"><%= t("layouts.auth.sample_amount") %></p>
         <div class="h-1.5 rounded-full bg-hero-track overflow-hidden"><div class="h-full w-3/4 rounded-full bg-hero-accent"></div></div>
-        <p class="text-xs text-on-hero-subdued"><%= t("layouts.auth.sample_caption") %></p>
       </div>
     </aside>
 
     <div class="flex flex-col min-h-full px-6 py-12 bg-surface">
       <div class="grow flex flex-col justify-center">
         <div class="sm:mx-auto sm:w-full sm:max-w-md">
-          <div class="flex flex-col items-center gap-2 mt-2 md:mb-6 lg:items-start">
-            <%= image_tag "logomark.svg", class: "w-14 mb-2 lg:hidden", alt: product_name %>
-            <% if controller_name.in?(%w[sessions registrations]) && action_name.in?(%w[new create]) %>
-              <h2 class="font-display text-2xl font-semibold text-primary text-center lg:text-left">
-                <%= controller_name == "sessions" ? t("layouts.auth.welcome_back") : t("layouts.auth.create_account") %>
-              </h2>
-              <p class="text-sm text-secondary text-center lg:text-left"><%= t("layouts.auth.form_subtitle") %></p>
-            <% end %>
+          <div class="flex justify-center mt-2 md:mb-6 lg:hidden">
+            <%= image_tag "logomark.svg", class: "w-14 mb-2", alt: product_name %>
           </div>
           <div class="space-y-2">
             <% if controller_name.in?(%w[sessions registrations]) && action_name.in?(%w[new create]) %>

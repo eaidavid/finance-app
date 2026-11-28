@@ -10,11 +10,7 @@ licença AGPL-3.0. Veja `NOTICE.md`.
 
 - **Visual Linho**: fundo off-white, verde-esmeralda como cor de destaque, tipografia Inter e
   Instrument Sans, cartão principal escuro. Tudo definido em `design/tokens/sure.tokens.json`.
-- **Início focado em economia**: quanto sobrou no mês, taxa de poupança, meta de guardar 20% da
-  renda, comparação com o mesmo ponto do mês anterior e uma dica de corte baseada nos seus gastos.
-- **Primeiros passos**: checklist que guia quem está começando (contas, transações, orçamento, meta).
-- **Telas autoexplicativas**: cada tela principal tem um guia "Como funciona" em 3 passos, que pode
-  ser recolhido.
+- **Início no estilo app**: cartão de saldo com gráfico, ações rápidas, resumo do mês e últimas movimentações.
 - **Brasil por padrão**: português, real (R$), datas dd/mm/aaaa e fuso de São Paulo para novas
   famílias (ajustável pelas variáveis `DEFAULT_CURRENCY`, `DEFAULT_LOCALE`, `DEFAULT_COUNTRY`,
   `DEFAULT_DATE_FORMAT` e `DEFAULT_TIMEZONE`).

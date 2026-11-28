@@ -1,13 +1,9 @@
 <% content_for :page_header do %>
   <div class="space-y-1 mb-6 flex gap-4 justify-between items-center lg:items-start">
-    <div class="space-y-1">
-      <h1 class="text-xl lg:text-3xl font-medium text-primary">
-        <%= t("pages.dashboard.greeting.#{day_period_key}", name: Current.user.first_name) %>
-      </h1>
-      <p class="text-sm lg:text-base text-secondary">
-        <%= t("pages.dashboard.savings_subtitle") %>
-      </p>
-    </div>
+    <h1 class="flex flex-col">
+      <span class="text-sm lg:text-base text-secondary font-normal"><%= t("pages.dashboard.greeting.#{day_period_key}") %></span>
+      <span class="font-display text-2xl lg:text-3xl font-semibold text-primary"><%= Current.user.first_name %></span>
+    </h1>
 
     <div class="flex items-center gap-2">
       <% if accessible_accounts.any? %>
@@ -28,13 +24,6 @@
             class: "hidden lg:inline-flex"
           ) %>
 
-          <%= render DS::Link.new(
-            variant: "icon",
-            icon: "layout-grid",
-            href: root_path(@dashboard_view_params.merge(customize: true)),
-            aria: { label: t("pages.dashboard.customize.start") },
-            class: "rounded-full lg:hidden"
-          ) %>
         <% end %>
       <% end %>
 
@@ -46,13 +35,6 @@
         class: "hidden lg:inline-flex"
       ) %>
 
-      <%= render DS::Link.new(
-          variant: "icon-inverse",
-          icon: "plus",
-          href: new_account_path,
-          frame: :modal,
-          class: "rounded-full lg:hidden"
-        ) %>
     </div>
   </div>
 <% end %>
@@ -65,10 +47,10 @@
   <% end %>
 
   <% if accessible_accounts.any? && !@customizing_dashboard %>
-    <%= turbo_frame_tag "savings_overview", src: dashboard_savings_path, target: "_top" do %>
+    <%= turbo_frame_tag "dashboard_summary", src: dashboard_summary_path, target: "_top" do %>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6" aria-busy="true">
-        <div class="lg:col-span-2 h-64 rounded-2xl bg-hero animate-pulse motion-reduce:animate-none"></div>
-        <div class="h-64 rounded-xl bg-container shadow-border-xs"></div>
+        <div class="lg:col-span-2 h-60 rounded-3xl bg-hero animate-pulse motion-reduce:animate-none"></div>
+        <div class="h-60 rounded-2xl bg-container shadow-border-xs"></div>
       </div>
     <% end %>
   <% end %>

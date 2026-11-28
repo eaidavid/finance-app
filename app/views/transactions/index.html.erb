@@ -48,8 +48,6 @@
     </div>
   </header>
 
-  <%= render DS::PageGuide.new(key: "transactions", title: t("guides.transactions.title"), steps: t("guides.transactions.steps")) %>
-
   <%= render "shared/exchange_rate_notes", family: Current.family %>
   <%= render "summary", totals: @search.totals, transactions_count: @pagy.count %>
   <% if Current.family.recurring_transactions_disabled? %>

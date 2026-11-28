@@ -377,7 +377,7 @@ Rails.application.routes.draw do
   patch "release_highlight/dismiss", to: "release_highlights#dismiss"
   get "feedback", to: "pages#feedback"
   get "dashboard/cash_flow", to: "cash_flows#show", as: :dashboard_cash_flow
-  get "dashboard/savings", to: "dashboard_savings#show", as: :dashboard_savings
+  get "dashboard/summary", to: "dashboard_summaries#show", as: :dashboard_summary
   patch "dashboard/preferences", to: "pages#update_preferences"
   patch "dashboard/sections/:section_key/hidden", to: "pages#update_section_hidden", as: :dashboard_section_hidden
 

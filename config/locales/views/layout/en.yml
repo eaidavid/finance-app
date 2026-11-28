@@ -10,6 +10,13 @@ en:
       release_highlight:
         title: What's new
         done: Got it
+      nav_mobile:
+        home: "Home"
+        transactions: "Activity"
+        plan: "Goals"
+        reports: "Reports"
+        profile: "Profile"
+        aria: "Main navigation"
       nav:
         assistant: Assistant
         bills: Bills
@@ -25,18 +32,10 @@ en:
       no_account: New to %{product_name}?
       sign_in: Sign in
       sign_up: Create account
-      headline: "Know where every dollar goes and save more each month."
-      benefits:
-        see_left: "See what's left this month and how much of your income you keep."
-        set_limits: "Set limits per category and get tips on where to cut."
-        reach_goals: "Save up for an emergency fund, a trip or a home."
+      headline: "Your money, organized. More left every month."
       sample_label: "Left over in November"
       sample_badge: "Example"
       sample_amount: "$1,284.10"
-      sample_caption: "75% of the goal to save 20% of income"
-      welcome_back: "Welcome back"
-      create_account: "Start organizing your money"
-      form_subtitle: "Your data is protected with encryption and two-step verification."
     shared:
       footer:
         credit: "© %{year} %{product} · based on Sure, the community fork of Maybe Finance (AGPL-3.0)"
