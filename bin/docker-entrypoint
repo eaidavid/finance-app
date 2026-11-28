@@ -21,9 +21,18 @@ if [ -z "${REDIS_URL}" ] && [ -n "${KV_URL}" ]; then
   export REDIS_URL="${KV_URL}"
 fi
 
+# On serverless hosts several web instances can boot at once and must answer
+# within a short startup window, so DB_PREPARE_IN_WORKER=true moves schema
+# setup and migrations to the single, long-running worker instead.
+if [ "${DB_PREPARE_IN_WORKER}" == "true" ] && [ "${1}" == "bundle" ] && [ "${3}" == "sidekiq" ]; then
+  ./bin/rails db:prepare
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
-  ./bin/rails db:prepare
+  if [ "${DB_PREPARE_IN_WORKER}" != "true" ]; then
+    ./bin/rails db:prepare
+  fi
 
   # Record which version migrated the database so the backup sidecar
   # (bin/sure-backup) can label backups without access to the Docker API.
