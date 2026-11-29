@@ -40,7 +40,14 @@ export default function Entrar() {
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({ email, password, options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/confirmar` } });
     if (result.error) {
-      setError(ERRORS[result.error.message] ?? (result.error.message.includes("Password") ? "A senha precisa ter pelo menos 6 caracteres." : "Não deu certo. Tente de novo."));
+      const { message, status } = result.error;
+      setError(
+        ERRORS[message]
+          ?? (status === 429 || /rate limit/i.test(message) ? "Muitos cadastros agora. Espere alguns minutos e tente de novo."
+          : /password/i.test(message) ? "A senha precisa ter pelo menos 6 caracteres."
+          : /email/i.test(message) && /invalid/i.test(message) ? "Esse e-mail não parece válido."
+          : "Não deu certo. Confira a internet e tente de novo."),
+      );
       setBusy(false);
       return;
     }
