@@ -9,6 +9,7 @@ export type Profile = {
   salary: number;
   payday: string;
   onboarded: boolean;
+  role: "user" | "admin";
 };
 
 export type Category = {

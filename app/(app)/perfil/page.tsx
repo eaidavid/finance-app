@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Briefcase, CalendarClock, ChevronRight, CreditCard, FileText, LogOut, Smartphone, Target, Wallet } from "lucide-react";
+import { Briefcase, CalendarClock, ChevronRight, CreditCard, FileText, KeyRound, LogOut, ShieldCheck, Smartphone, Target, Wallet } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { useFinance } from "@/lib/store";
 import { money } from "@/lib/format";
 import type { IncomeType } from "@/lib/types";
@@ -21,6 +22,7 @@ export default function Perfil() {
   const { profile, email, cards, recurrings, goals, signOut } = useFinance();
   const [editing, setEditing] = useState(false);
   const [install, setInstall] = useState(false);
+  const [password, setPassword] = useState(false);
   if (!profile) return null;
   const initial = (profile.name.trim()[0] ?? "?").toUpperCase();
 
@@ -55,8 +57,17 @@ export default function Perfil() {
         </Group>
       </Section>
 
+      {profile.role === "admin" && (
+        <Section title="Administração">
+          <Group>
+            <Link href="/admin" className="block"><Row left={<RowIcon bg="#0F1A14" fg="#FFFFFF"><ShieldCheck size={19} /></RowIcon>} title="Painel admin" right={chevron} /></Link>
+          </Group>
+        </Section>
+      )}
+
       <Section title="App">
         <Group>
+          <Row onClick={() => setPassword(true)} left={<RowIcon bg="#EEF1EE" fg="#4E5A53"><KeyRound size={19} /></RowIcon>} title="Alterar senha" right={chevron} />
           <Row onClick={() => setInstall(true)} left={<RowIcon bg="#E7F5FF" fg="#1971C2"><Smartphone size={19} /></RowIcon>} title="Instalar no celular" right={chevron} />
           <Row onClick={signOut} left={<RowIcon bg="#FDECE8" fg="#D9442E"><LogOut size={19} /></RowIcon>} title={<span className="text-negative">Sair</span>} />
         </Group>
@@ -64,6 +75,10 @@ export default function Perfil() {
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Minha renda">
         {editing && <IncomeForm onDone={() => setEditing(false)} />}
+      </Sheet>
+
+      <Sheet open={password} onClose={() => setPassword(false)} title="Alterar senha">
+        {password && <PasswordForm onDone={() => setPassword(false)} />}
       </Sheet>
 
       <Sheet open={install} onClose={() => setInstall(false)} title="Instalar no celular">
@@ -94,6 +109,32 @@ function IncomeForm({ onDone }: { onDone: () => void }) {
         await updateProfile({ name: name.trim(), income_type: type, salary: Number(salary.replace(/\./g, "").replace(",", ".")) || 0, payday });
         onDone();
       }}>Salvar</Button>
+    </div>
+  );
+}
+
+function PasswordForm({ onDone }: { onDone: () => void }) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  async function save() {
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().auth.updateUser({ password: value });
+    setBusy(false);
+    if (error) { setError(/different/i.test(error.message) ? "Use uma senha diferente da atual." : "Não deu certo. Tente de novo."); return; }
+    setDone(true);
+    setTimeout(onDone, 1200);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Field label="Nova senha"><input type="password" autoComplete="new-password" minLength={8} value={value} onChange={(e) => setValue(e.target.value)} className={inputClass} placeholder="Mínimo 8 caracteres" /></Field>
+      {error && <p className="text-[14px] font-semibold text-negative">{error}</p>}
+      {done && <p className="text-[14px] font-semibold text-brand">Senha alterada.</p>}
+      <Button disabled={busy || value.length < 8 || done} onClick={save}>Salvar senha</Button>
     </div>
   );
 }
