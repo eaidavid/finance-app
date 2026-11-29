@@ -10,6 +10,7 @@ export type Profile = {
   payday: string;
   onboarded: boolean;
   role: "user" | "admin";
+  tax_pct: number;
 };
 
 export type Category = {
@@ -59,6 +60,9 @@ export type Transaction = {
   installment_number: number | null;
   installments_total: number | null;
   recurring_id: number | null;
+  split_name: string | null;
+  split_amount: number | null;
+  split_settled: boolean;
 };
 
 export type Budget = { id: number; category_id: number; amount: number };

@@ -18,6 +18,27 @@
   color-scheme: light;
 }
 
+/* Dark mode follows the phone. Soft tints become translucent versions of their icon color. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A100D;
+    --surface: #141C18;
+    --ink: #E9EFEB;
+    --muted: #9AA79F;
+    --subtle: #6E7A73;
+    --line: #26302B;
+    --soft: #1E2823;
+    --brand: #2FAE80;
+    --brand-soft: #143027;
+    --negative: #F07A66;
+    --hero: #13221B;
+    color-scheme: dark;
+  }
+  [data-tint], [class*="bg-[#"]:not(.keep) { background-color: color-mix(in srgb, currentColor 18%, transparent) !important; }
+  .bg-ink.text-white, .bg-ink .text-white { color: #0A100D; }
+  .bg-hero { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

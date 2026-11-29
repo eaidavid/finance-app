@@ -38,6 +38,7 @@ export function CategoryIcon({ icon, color, size = 40 }: { icon: string; color: 
   const tone = TONES[color] ?? TONES.gray;
   return (
     <span
+      data-tint
       className="grid shrink-0 place-items-center"
       style={{ width: size, height: size, borderRadius: size * 0.32, background: tone.bg, color: tone.fg }}
     >

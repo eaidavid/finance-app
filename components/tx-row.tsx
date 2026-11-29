@@ -45,14 +45,18 @@ function TxForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
   const [date, setDate] = useState(tx.date);
   const [method, setMethod] = useState<Method>(tx.method);
   const [busy, setBusy] = useState(false);
+  const [splitName, setSplitName] = useState(tx.split_name ?? "");
+  const [splitAmount, setSplitAmount] = useState(tx.split_amount ? String(tx.split_amount).replace(".", ",") : "");
   const value = parseMoney(amount);
+  const owed = Math.min(parseMoney(splitAmount), value);
   const locked = Boolean(tx.installment_group) || tx.method === "credito";
 
   async function save() {
     if (value <= 0) return;
     setBusy(true);
     try {
-      await updateTransaction(tx.id, { amount: value, description: description.trim(), category_id: categoryId, ...(locked ? {} : { date, method }) });
+      const split = splitName.trim() && owed > 0 ? { split_name: splitName.trim(), split_amount: owed } : { split_name: null, split_amount: null, split_settled: false };
+      await updateTransaction(tx.id, { amount: value, description: description.trim(), category_id: categoryId, ...split, ...(locked ? {} : { date, method }) });
       onDone();
     } catch { setBusy(false); }
   }
@@ -77,6 +81,21 @@ function TxForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
           {METHODS.filter((m) => m !== "credito").map((m) => <Chip key={m} active={method === m} onClick={() => setMethod(m)}>{METHOD_LABEL[m]}</Chip>)}
         </div>
       )}
+      {kind === "expense" && (
+        <div className="rounded-[20px] bg-surface p-3.5">
+          <p className="mb-2 text-[13px] font-semibold text-muted">Dividir com alguém {tx.split_settled && "· acertado"}</p>
+          <div className="grid grid-cols-[1fr_120px] gap-2">
+            <input value={splitName} maxLength={40} onChange={(e) => setSplitName(e.target.value)} placeholder="Nome" className={inputClass} />
+            <input inputMode="decimal" value={splitAmount} onChange={(e) => setSplitAmount(e.target.value)} placeholder="Deve R$" className={inputClass} />
+          </div>
+          {splitName.trim() && (
+            <div className="mt-2 flex gap-2">
+              <Chip active={owed === Math.round((value / 2) * 100) / 100} onClick={() => setSplitAmount(String(Math.round((value / 2) * 100) / 100).replace(".", ","))}>Metade</Chip>
+              <Chip active={owed === value} onClick={() => setSplitAmount(String(value).replace(".", ","))}>Tudo</Chip>
+            </div>
+          )}
+        </div>
+      )}
       {locked && <p className="px-1 text-[13px] text-muted">Compras no cartão mantêm a data e a fatura. Para mudar, apague e lance de novo.</p>}
       <Button disabled={busy || value <= 0} onClick={save}>Salvar alterações</Button>
       <ConfirmButton onConfirm={async () => { await deleteTransaction(tx.id); onDone(); }}>
@@ -99,7 +118,7 @@ export function ProjectedRow({ item }: { item: Projected }) {
     <Row
       left={<span className="opacity-70"><CategoryIcon icon={cat?.icon ?? "receipt"} color={cat?.color ?? "amber"} size={38} /></span>}
       title={r.description}
-      subtitle={<span className={cx(item.overdue && "font-semibold text-negative")}>{item.overdue ? "atrasado · " : ""}{shortDate(item.date)} · {money(r.amount)}</span>}
+      subtitle={<span className={cx(item.overdue && "font-semibold text-negative")}>{item.overdue ? "atrasado" : shortDate(item.date)} · {money(r.amount, { cents: false })}</span>}
       right={actionable ? (
         <button type="button" disabled={busy}
           onClick={async () => {

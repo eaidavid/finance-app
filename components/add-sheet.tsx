@@ -1,15 +1,41 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, CreditCard, Diamond, Minus, Plus } from "lucide-react";
+import { CalendarDays, CreditCard, Diamond, Minus, Plus, Zap } from "lucide-react";
 import { useFinance } from "@/lib/store";
 import { addDays, dayLabel, money, today } from "@/lib/format";
-import { categoriesOf } from "@/lib/selectors";
-import { METHOD_LABEL, type Method } from "@/lib/types";
+import { categoriesOf, frequentEntries, parseQuick, type Shortcut } from "@/lib/selectors";
+import { METHOD_LABEL, type Category, type Method, type Transaction } from "@/lib/types";
 import { CategoryIcon } from "./icons";
 import { Button, Chip, Keypad, Segmented, Sheet, cx, inputClass } from "./ui";
 
 const METHODS: Method[] = ["pix", "debito", "credito", "boleto", "dinheiro"];
+
+// Everyday words → category name fragments, for the quick text entry.
+const KEYWORDS: [RegExp, RegExp][] = [
+  [/mercad|super|feira|atacad|hortifr|açougue/i, /mercado/i],
+  [/uber|99|taxi|táxi|gasolina|combust|posto|ônibus|onibus|metr[ôo]|estaciona|pedágio/i, /transporte|carro|combust/i],
+  [/ifood|lanche|restaurante|pizza|café|cafe|padaria|almoço|almoco|jantar|bar\b|hamb/i, /aliment|restaurante|lazer/i],
+  [/farm[áa]cia|rem[ée]dio|drogaria|m[ée]dico|consulta|dentista|exame/i, /sa[úu]de/i],
+  [/aluguel|condom[íi]nio|luz|energia|[áa]gua|g[áa]s|internet/i, /moradia|casa|contas/i],
+  [/netflix|spotify|cinema|show|jogo|viagem/i, /lazer|assinatura/i],
+  [/curso|faculdade|escola|livro/i, /educa/i],
+  [/roupa|t[êe]nis|sapato|shopping/i, /compras|roupa/i],
+  [/sal[áa]rio|pagamento|freela|pix recebido|cliente/i, /sal[áa]rio|freela|renda|pj/i],
+];
+
+function guessCategory(words: string, type: "expense" | "income", list: Category[], txs: Transaction[]) {
+  const w = words.toLowerCase();
+  if (!w) return null;
+  const past = txs.find((t) => t.type === type && t.category_id && t.description.toLowerCase().startsWith(w));
+  if (past) return past.category_id;
+  const byName = list.find((c) => w.includes(c.name.toLowerCase()) || c.name.toLowerCase().startsWith(w));
+  if (byName) return byName.id;
+  for (const [word, cat] of KEYWORDS) if (word.test(w)) { const c = list.find((x) => cat.test(x.name)); if (c) return c.id; }
+  return null;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function AddSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -20,7 +46,9 @@ export function AddSheet({ open, onClose }: { open: boolean; onClose: () => void
 }
 
 function AddForm({ onDone }: { onDone: () => void }) {
-  const { categories, cards, addTransaction } = useFinance();
+  const { categories, cards, transactions, addTransaction } = useFinance();
+  const [quick, setQuick] = useState("");
+  const shortcuts = frequentEntries(transactions);
   const [type, setType] = useState<"expense" | "income">("expense");
   const [cents, setCents] = useState(0);
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -56,6 +84,24 @@ function AddForm({ onDone }: { onDone: () => void }) {
     }
   }
 
+  function applyQuick(text: string) {
+    setQuick(text);
+    const q = parseQuick(text);
+    if (q.amount > 0) setCents(Math.round(q.amount * 100));
+    setDescription(q.words ? cap(q.words) : "");
+    setDate(q.date);
+    const guess = guessCategory(q.words, type, categoriesOf(categories, type), transactions);
+    if (guess) setCategoryId(guess);
+  }
+
+  function applyShortcut(sc: Shortcut) {
+    setType(sc.type);
+    setCents(Math.round(sc.amount * 100));
+    setDescription(sc.description);
+    setCategoryId(sc.category_id);
+    if (sc.method !== "credito") setMethod(sc.method);
+  }
+
   const [reais, centavos] = money(amount).replace("R$", "").trim().split(",");
 
   return (
@@ -65,6 +111,26 @@ function AddForm({ onDone }: { onDone: () => void }) {
         onChange={(v) => { setType(v); setCategoryId(null); }}
         options={[{ value: "expense", label: "Despesa", tone: "var(--negative)" }, { value: "income", label: "Receita", tone: "var(--brand)" }]}
       />
+
+      <div className="relative">
+        <Zap size={17} className="absolute top-1/2 left-4 -translate-y-1/2 text-brand" />
+        <input value={quick} onChange={(e) => applyQuick(e.target.value)} placeholder="Escreva rápido: mercado 52,90" className={`${inputClass} pl-11`} maxLength={60} enterKeyHint="done" />
+      </div>
+
+      {shortcuts.length > 0 && !quick && (
+        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+          {shortcuts.map((sc) => {
+            const c = categories.find((x) => x.id === sc.category_id);
+            return (
+              <button key={`${sc.type}${sc.description}${sc.category_id}`} type="button" onClick={() => applyShortcut(sc)}
+                className="press inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold">
+                <CategoryIcon icon={c?.icon ?? "tag"} color={c?.color ?? "gray"} size={24} />
+                {sc.description} <span className="text-muted">{money(sc.amount, { cents: false })}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="text-center">
         <span className="font-display align-top text-[22px] leading-[52px] font-semibold text-muted">R$ </span>

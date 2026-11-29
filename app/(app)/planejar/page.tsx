@@ -2,10 +2,10 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CalendarClock, Plus, Target } from "lucide-react";
+import { CalendarClock, Plus, ShieldCheck, Target } from "lucide-react";
 import { useFinance } from "@/lib/store";
 import { money, monthKey, parseMoney, shortDate, today } from "@/lib/format";
-import { budgetStatus, categoriesOf, pendingRecurrings } from "@/lib/selectors";
+import { budgetStatus, categoriesOf, emergencyTarget, pendingRecurrings } from "@/lib/selectors";
 import type { Goal, Method, Recurring } from "@/lib/types";
 import { METHOD_LABEL } from "@/lib/types";
 import { CategoryIcon, ICONS, TONES } from "@/components/icons";
@@ -131,10 +131,26 @@ const GOAL_PRESETS = [
 ];
 
 function Metas({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean) => void }) {
-  const { goals } = useFinance();
+  const { goals, recurrings, transactions, saveGoal, profile } = useFinance();
   const [editing, setEditing] = useState<Goal | null>(null);
+  const [busy, setBusy] = useState(false);
+  const reserve = emergencyTarget(recurrings, transactions, profile?.salary ?? 0);
+  const hasReserve = goals.some((g) => /reserva|emerg/i.test(g.name));
   return (
     <>
+      {!hasReserve && reserve > 0 && (
+        <div className="mt-3 flex items-center gap-3 rounded-[20px] bg-hero p-4 text-white">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/10"><ShieldCheck size={22} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-bold">Reserva de emergência</p>
+            <p className="text-[13px] text-white/65">6 meses do seu custo de vida: {money(reserve, { cents: false })}</p>
+          </div>
+          <button type="button" disabled={busy} onClick={async () => {
+            setBusy(true);
+            try { await saveGoal({ name: "Reserva de emergência", icon: "shield", color: "green", target: reserve, saved: 0, deadline: null }); } catch {} finally { setBusy(false); }
+          }} className="press rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-[#0F1A14] disabled:opacity-50">Criar</button>
+        </div>
+      )}
       {goals.length === 0 ? (
         <div className="mt-3"><Empty icon={<Target size={24} />} title="Crie sua primeira meta"
           action={<button type="button" onClick={() => setAdding(true)} className="press rounded-full bg-brand px-5 py-2.5 text-[14px] font-bold text-white">Nova meta</button>} /></div>
@@ -145,7 +161,7 @@ function Metas({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean)
             const tone = TONES[g.color] ?? TONES.green;
             return (
               <button key={g.id} type="button" onClick={() => setEditing(g)} className="press rounded-[20px] bg-surface p-3.5 text-left">
-                <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: tone.bg, color: tone.fg }}><Icon size={19} /></span>
+                <span data-tint className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: tone.bg, color: tone.fg }}><Icon size={19} /></span>
                 <p className="mt-2.5 text-[14px] leading-tight font-semibold">{g.name}</p>
                 <p className="font-display text-[17px] font-bold">{money(g.saved, { cents: false })}</p>
                 <div className="my-2"><Bar value={g.saved / g.target} /></div>

@@ -1,12 +1,19 @@
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const brl0 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
+// "Modo discreto": hides every amount on screen. Set by the store before each render.
+let masked = false;
+export function setMasked(v: boolean) { masked = v; }
+const MASK = "R$ ••••";
+
 export function money(value: number, opts: { cents?: boolean } = {}) {
+  if (masked) return MASK;
   return (opts.cents === false ? brl0 : brl).format(value || 0);
 }
 
 /** "R$ 1.284" and ",10" separately, for big hero figures. */
 export function moneyParts(value: number) {
+  if (masked) return [MASK, ""];
   const full = brl.format(value || 0);
   const i = full.lastIndexOf(",");
   return i === -1 ? [full, ""] : [full.slice(0, i), full.slice(i)];

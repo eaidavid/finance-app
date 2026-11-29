@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "./supabase/client";
-import { addMonths, monthKey, today } from "./format";
+import { addMonths, monthKey, setMasked, today } from "./format";
 import { invoiceMonthFor, splitInstallments } from "./invoice";
 import type { Account, Budget, Card, Category, Goal, Method, Profile, Recurring, Transaction } from "./types";
 
@@ -31,10 +31,12 @@ type State = {
   transactions: Transaction[];
 };
 
-type TxPatch = Partial<Pick<Transaction, "amount" | "description" | "category_id" | "date" | "method">>;
+type TxPatch = Partial<Pick<Transaction, "amount" | "description" | "category_id" | "date" | "method" | "split_name" | "split_amount" | "split_settled">>;
 
 type Store = State & {
   toast: string;
+  hidden: boolean;
+  setHidden: (v: boolean) => void;
   notify: (message: string) => void;
   reload: () => Promise<void>;
   updateTransaction: (id: number, patch: TxPatch) => Promise<void>;
@@ -58,6 +60,8 @@ const empty: State = {
   loading: true, email: "", profile: null, categories: [], accounts: [], cards: [], recurrings: [], budgets: [], goals: [], transactions: [],
 };
 
+const PAYDAY_DAY: Record<string, number> = { "1": 1, "5util": 5, "15": 15, "20": 20 };
+
 const FinanceContext = createContext<Store | null>(null);
 
 // Window of transactions kept in memory: a year back and everything still to come
@@ -70,6 +74,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State>(empty);
   const [toast, setToast] = useState("");
+  const [hidden, setHiddenState] = useState(() => { try { return localStorage.getItem("grana_hidden") === "1"; } catch { return false; } });
+  setMasked(hidden);
+  const setHidden = useCallback((v: boolean) => { setHiddenState(v); try { localStorage.setItem("grana_hidden", v ? "1" : "0"); } catch {} }, []);
   const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast((t) => (t === message ? "" : t)), 3200);
@@ -203,12 +210,39 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, budgets: [...s.budgets.filter((b) => b.category_id !== categoryId), saved] }));
   }, [supabase, state.budgets, remove]);
 
+  // The salary set in the profile lives as a fixed income, so "Pode gastar" counts it
+  // without the user registering it twice. Matched by name, created when missing.
+  const syncSalary = useCallback(async (profile: Profile, recurrings: Recurring[], categories: Category[]) => {
+    if (!(profile.salary > 0)) return;
+    const name = profile.income_type === "pj" ? "Pró-labore" : "Salário";
+    const day = PAYDAY_DAY[profile.payday] ?? 5;
+    const current = recurrings.find((r) => r.type === "income" && (r.description === "Salário" || r.description === "Pró-labore"));
+    if (current && current.amount === profile.salary && current.day === day && current.description === name) return;
+    if (!current && recurrings.some((r) => r.type === "income" && r.active)) return;
+    const category = categories.find((c) => c.kind === "income" && /sal|pró|pro-?labore/i.test(c.name)) ?? categories.find((c) => c.kind === "income");
+    const row = { description: name, type: "income", amount: profile.salary, day, method: "pix", category_id: current?.category_id ?? category?.id ?? null, active: current?.active ?? true };
+    const q = current ? supabase.from("recurrings").update(row).eq("id", current.id) : supabase.from("recurrings").insert(row);
+    const { data, error } = await q.select().single();
+    if (error) return;
+    const saved = num<Recurring>([data])[0];
+    setState((s) => ({ ...s, recurrings: [...s.recurrings.filter((r) => r.id !== saved.id), saved].sort((x, y) => x.day - y.day) }));
+  }, [supabase]);
+
+  const synced = useRef(false);
+  useEffect(() => {
+    if (state.loading || !state.profile?.onboarded || synced.current) return;
+    synced.current = true;
+    syncSalary(state.profile, state.recurrings, state.categories);
+  }, [state.loading, state.profile, state.recurrings, state.categories, syncSalary]);
+
   const updateProfile = useCallback(async (p: Partial<Profile>) => {
     if (!state.profile) return;
     const { error } = await supabase.from("profiles").update(p).eq("id", state.profile.id);
     if (error) throw error;
+    const next = { ...state.profile, ...p };
     setState((s) => ({ ...s, profile: s.profile ? { ...s.profile, ...p } : s.profile }));
-  }, [supabase, state.profile]);
+    if ("salary" in p || "payday" in p || "income_type" in p) await syncSalary(next, state.recurrings, state.categories);
+  }, [supabase, state.profile, state.recurrings, state.categories, syncSalary]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -223,6 +257,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const value: Store = {
     ...state,
     toast,
+    hidden,
+    setHidden,
     notify,
     reload,
     addTransaction: guard(addTransaction),
@@ -255,7 +291,7 @@ export function useFinance() {
 }
 
 // Postgres numeric columns arrive as strings; convert the money fields once here.
-const NUMERIC = ["amount", "salary", "credit_limit", "initial_balance", "target", "saved"];
+const NUMERIC = ["tax_pct", "split_amount", "amount", "salary", "credit_limit", "initial_balance", "target", "saved"];
 function num<T>(rows: unknown): T[] {
   return ((rows as Record<string, unknown>[] | null) ?? []).map((r) => {
     const out: Record<string, unknown> = { ...r };
