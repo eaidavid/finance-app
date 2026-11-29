@@ -34,10 +34,11 @@ type State = {
 type TxPatch = Partial<Pick<Transaction, "amount" | "description" | "category_id" | "date" | "method" | "split_name" | "split_amount" | "split_settled">>;
 
 type Store = State & {
-  toast: string;
+  toast: ToastState;
   hidden: boolean;
   setHidden: (v: boolean) => void;
   notify: (message: string) => void;
+  removeTransaction: (id: number) => void;
   reload: () => Promise<void>;
   updateTransaction: (id: number, patch: TxPatch) => Promise<void>;
   saveCategory: (c: Omit<Category, "id" | "position"> & { id?: number }) => Promise<void>;
@@ -60,6 +61,8 @@ const empty: State = {
   loading: true, email: "", profile: null, categories: [], accounts: [], cards: [], recurrings: [], budgets: [], goals: [], transactions: [],
 };
 
+export type ToastState = { message: string; action?: { label: string; run: () => void } } | null;
+
 const PAYDAY_DAY: Record<string, number> = { "1": 1, "5util": 5, "15": 15, "20": 20 };
 
 const FinanceContext = createContext<Store | null>(null);
@@ -73,14 +76,15 @@ function windowStart() {
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State>(empty);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<ToastState>(null);
   const [hidden, setHiddenState] = useState(() => { try { return localStorage.getItem("grana_hidden") === "1"; } catch { return false; } });
   setMasked(hidden);
   const setHidden = useCallback((v: boolean) => { setHiddenState(v); try { localStorage.setItem("grana_hidden", v ? "1" : "0"); } catch {} }, []);
-  const notify = useCallback((message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast((t) => (t === message ? "" : t)), 3200);
+  const showToast = useCallback((next: NonNullable<ToastState>, ms: number) => {
+    setToast(next);
+    window.setTimeout(() => setToast((t) => (t === next ? null : t)), ms);
   }, []);
+  const notify = useCallback((message: string) => showToast({ message }, 3200), [showToast]);
 
   const reload = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser();
@@ -141,6 +145,38 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
     setState((s) => ({ ...s, transactions: sortTx([...num<Transaction>(data), ...s.transactions]) }));
   }, [supabase, state.accounts, state.cards]);
+
+  // Deleting is instant with a 5s "Desfazer": the row leaves the screen now and the
+  // database delete only runs when the toast expires (or the app goes to background).
+  const pending = useRef(new Map<string, { timer: number; commit: () => Promise<void> }>());
+  const removeTransaction = useCallback((id: number) => {
+    const tx = state.transactions.find((t) => t.id === id);
+    if (!tx) return;
+    const group = tx.installment_group;
+    const match = (t: Transaction) => (group ? t.installment_group === group : t.id === id);
+    const removed = state.transactions.filter(match);
+    const key = group ?? String(id);
+    const restore = () => setState((s) => ({ ...s, transactions: sortTx([...removed, ...s.transactions.filter((t) => !match(t))]) }));
+    setState((s) => ({ ...s, transactions: s.transactions.filter((t) => !match(t)) }));
+    const commit = async () => {
+      if (!pending.current.delete(key)) return;
+      const q = group ? supabase.from("transactions").delete().eq("installment_group", group) : supabase.from("transactions").delete().eq("id", id);
+      const { error } = await q;
+      if (error) { restore(); notify("Não deu para apagar. Confira a internet."); }
+    };
+    const timer = window.setTimeout(commit, 5000);
+    pending.current.set(key, { timer, commit });
+    showToast({
+      message: removed.length > 1 ? `${removed.length} parcelas apagadas` : "Lançamento apagado",
+      action: { label: "Desfazer", run: () => { window.clearTimeout(timer); pending.current.delete(key); restore(); setToast(null); } },
+    }, 5000);
+  }, [supabase, state.transactions, notify, showToast]);
+
+  useEffect(() => {
+    const flush = () => { if (document.visibilityState === "hidden") for (const p of [...pending.current.values()]) { window.clearTimeout(p.timer); p.commit(); } };
+    document.addEventListener("visibilitychange", flush);
+    return () => document.removeEventListener("visibilitychange", flush);
+  }, []);
 
   const updateTransaction = useCallback(async (id: number, patch: TxPatch) => {
     const tx = state.transactions.find((t) => t.id === id);
@@ -260,6 +296,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     hidden,
     setHidden,
     notify,
+    removeTransaction,
     reload,
     addTransaction: guard(addTransaction),
     updateTransaction: guard(updateTransaction),

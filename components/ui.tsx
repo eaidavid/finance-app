@@ -201,11 +201,12 @@ export function ConfirmButton({ children, onConfirm, disabled }: { children: Rea
   );
 }
 
-export function Toast({ message }: { message: string }) {
-  if (!message) return null;
+export function Toast({ toast }: { toast: { message: string; action?: { label: string; run: () => void } } | null }) {
+  if (!toast) return null;
   return (
-    <div role="status" className="animate-fade fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-[60] mx-auto max-w-[440px] rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-semibold text-white shadow-lg">
-      {message}
+    <div role="status" className={cx("animate-fade fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-[60] mx-auto flex max-w-[440px] items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-[14px] font-semibold text-white shadow-lg", !toast.action && "justify-center text-center")}>
+      <span className="flex-1">{toast.message}</span>
+      {toast.action && <button type="button" onClick={toast.action.run} className="press -my-1 rounded-full bg-brand px-3.5 py-1.5 text-[13px] font-bold text-[#fff]">{toast.action.label}</button>}
     </div>
   );
 }

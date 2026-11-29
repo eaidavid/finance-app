@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { CategoryManager } from "@/components/categories";
 import { PinSetup, lockSettings } from "@/components/lock";
 import { reminders } from "@/lib/reminders";
+import { badges, earnedBefore } from "@/lib/achievements";
+import { Award, Flame, PenLine, Sun, Trophy, CircleCheck, Shield } from "lucide-react";
 import { splitBalances } from "@/lib/selectors";
 import { useFinance } from "@/lib/store";
 import { money, parseMoney } from "@/lib/format";
@@ -20,10 +22,14 @@ function RowIcon({ children, bg, fg }: { children: React.ReactNode; bg: string; 
   return <span data-tint className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px]" style={{ background: bg, color: fg }}>{children}</span>;
 }
 
+const BADGE_ICON: Record<string, typeof Award> = { pen: PenLine, flame: Flame, sun: Sun, target: Target, check: CircleCheck, card: CreditCard, shield: Shield, trophy: Trophy, users: Users };
+
 const chevron = <ChevronRight size={18} className="text-subtle" />;
 
 export default function Perfil() {
-  const { profile, email, cards, recurrings, goals, signOut, transactions, hidden, setHidden, notify } = useFinance();
+  const { profile, email, cards, recurrings, goals, signOut, transactions, hidden, setHidden, notify, budgets } = useFinance();
+  const [earned] = useState(earnedBefore);
+  const list = badges({ transactions, goals, cards, budgets, recurrings }).map((b) => ({ ...b, done: b.done || earned.includes(b.id) }));
   const [splits, setSplits] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
   const [hasPin, setHasPin] = useState(() => lockSettings.hasPin());
@@ -48,6 +54,21 @@ export default function Perfil() {
           <span className="mt-1.5 inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-[12px] font-bold text-brand">{INCOME_LABEL[profile.income_type]}</span>
         </div>
       </div>
+
+      <Section tour="conquistas" title={`Conquistas · ${list.filter((b) => b.done).length}/${list.length}`}>
+        <div className="grid grid-cols-3 gap-2.5">
+          {list.map((b) => {
+            const Icon = BADGE_ICON[b.icon] ?? Award;
+            return (
+              <div key={b.id} className={cx("flex flex-col items-center rounded-[20px] bg-surface px-2 py-3.5 text-center", !b.done && "opacity-60")}>
+                <span className={cx("grid h-12 w-12 place-items-center rounded-full", b.done ? "bg-[#FFF4DB] text-[#B7700B]" : "bg-soft text-subtle")}><Icon size={22} /></span>
+                <p className="mt-2 text-[12.5px] leading-tight font-bold">{b.title}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-muted">{b.done ? "conquistado" : b.hint}</p>
+              </div>
+            );
+          })}
+        </div>
+      </Section>
 
       <Section tour="renda" title="Minha renda">
         <Group>
@@ -123,6 +144,7 @@ export default function Perfil() {
         <div className="flex flex-col gap-3 text-[15px]">
           <Group className="p-4"><b>iPhone (Safari)</b><p className="mt-1 text-muted">Toque em Compartilhar e depois em Adicionar à Tela de Início.</p></Group>
           <Group className="p-4"><b>Android (Chrome)</b><p className="mt-1 text-muted">Toque no menu ⋮ e depois em Instalar app.</p></Group>
+          <Group className="p-4"><b>Atalho de gasto rápido</b><p className="mt-1 text-muted">No Android, segure o ícone do Grana e escolha Gasto rápido. Dá para arrastar o atalho para a tela.</p></Group>
         </div>
       </Sheet>
     </>

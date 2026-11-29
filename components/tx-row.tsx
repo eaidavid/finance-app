@@ -6,7 +6,7 @@ import { dayLabel, money, parseMoney, shortDate, today } from "@/lib/format";
 import { categoriesOf, type Projected } from "@/lib/selectors";
 import { METHOD_LABEL, type Method, type Transaction } from "@/lib/types";
 import { CategoryIcon } from "./icons";
-import { Button, Chip, ConfirmButton, Field, Row, Sheet, cx, inputClass } from "./ui";
+import { Button, Chip, Field, Row, Sheet, cx, inputClass } from "./ui";
 
 const METHODS: Method[] = ["pix", "debito", "credito", "boleto", "dinheiro"];
 
@@ -37,7 +37,7 @@ export function TxRow({ tx, showDate = true }: { tx: Transaction; showDate?: boo
 }
 
 function TxForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
-  const { categories, updateTransaction, deleteTransaction } = useFinance();
+  const { categories, updateTransaction, removeTransaction } = useFinance();
   const kind = tx.type === "income" ? "income" : "expense";
   const [amount, setAmount] = useState(String(tx.amount).replace(".", ","));
   const [description, setDescription] = useState(tx.description);
@@ -98,9 +98,9 @@ function TxForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
       )}
       {locked && <p className="px-1 text-[13px] text-muted">Compras no cartão mantêm a data e a fatura. Para mudar, apague e lance de novo.</p>}
       <Button disabled={busy || value <= 0} onClick={save}>Salvar alterações</Button>
-      <ConfirmButton onConfirm={async () => { await deleteTransaction(tx.id); onDone(); }}>
+      <Button variant="danger" onClick={() => { onDone(); removeTransaction(tx.id); }}>
         {tx.installment_group ? "Apagar todas as parcelas" : "Apagar lançamento"}
-      </ConfirmButton>
+      </Button>
     </div>
   );
 }

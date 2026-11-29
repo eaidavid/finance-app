@@ -11,6 +11,7 @@ import { TourHost } from "@/components/tour";
 import { dailyAllowance, spendable } from "@/lib/selectors";
 import { money, today } from "@/lib/format";
 import { notifyBills } from "@/lib/reminders";
+import { badges } from "@/lib/achievements";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,7 +22,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { loading, profile, toast, transactions, recurrings, cards, notify } = useFinance();
+  const { loading, profile, toast, transactions, recurrings, cards, notify, goals, budgets } = useFinance();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
 
@@ -42,6 +43,29 @@ function Shell({ children }: { children: React.ReactNode }) {
     notify(`Passou do limite de hoje (${money(limit, { cents: false })}). Segura o resto do dia!`);
   }, [over, limit, notify]);
 
+  // New badge → one toast. The first run only records what is already unlocked.
+  const unlocked = ready ? badges({ transactions, goals, cards, budgets, recurrings }).filter((b) => b.done) : [];
+  const unlockedKey = unlocked.map((b) => b.id).join(",");
+  useEffect(() => {
+    if (!ready) return;
+    let seen: string[] | null = null;
+    try { seen = JSON.parse(localStorage.getItem("grana_badges") ?? "null"); } catch {}
+    const ids = unlockedKey ? unlockedKey.split(",") : [];
+    const fresh = seen ? ids.filter((id) => !seen.includes(id)) : [];
+    try { localStorage.setItem("grana_badges", JSON.stringify([...new Set([...(seen ?? []), ...ids])])); } catch {}
+    if (fresh.length) {
+      const b = unlocked.find((x) => x.id === fresh[0]);
+      if (b) { navigator.vibrate?.(60); notify(`🏆 Conquista: ${b.title}`); }
+    }
+  }, [ready, unlockedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Home-screen shortcut "Gasto rápido" opens the + sheet right away.
+  useEffect(() => {
+    if (!ready || !window.location.search.includes("lancar=1")) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setAdding(true); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [ready]);
+
   useEffect(() => {
     if (ready) notifyBills(recurrings, transactions, cards);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -54,7 +78,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       {children}
       <TabBar onAdd={() => setAdding(true)} />
       <AddSheet open={adding} onClose={() => setAdding(false)} />
-      <Toast message={toast} />
+      <Toast toast={toast} />
       <TourHost />
     </div>
     </LockGate>

@@ -25,6 +25,7 @@ export const TOURS: Record<string, Step[]> = {
   ],
   cartoes: [
     { target: "carrossel", title: "Seus cartões", text: "Arraste para o lado para trocar de cartão." },
+    { target: "simular", title: "Simular compra", text: "Antes de parcelar, veja se cabe no mês e nas próximas faturas." },
     { target: "fatura", title: "Faturas", text: "Use as setas para ver faturas passadas e futuras." },
     { target: "novo-cartao", title: "Novo cartão", text: "Cadastre outro cartão aqui." },
   ],
@@ -33,6 +34,7 @@ export const TOURS: Record<string, Step[]> = {
     { target: "conteudo", title: "Comece por aqui", text: "Defina limites e metas. O app avisa quando passar." },
   ],
   perfil: [
+    { target: "conquistas", title: "Conquistas", text: "Selos por bons hábitos. Os apagados mostram o que falta." },
     { target: "renda", title: "Sua renda", text: "O salário entra sozinho nas contas fixas. PJ define a % de imposto." },
     { target: "organizacao", title: "Organização", text: "Cartões, contas fixas, categorias e quem te deve." },
     { target: "privacidade", title: "Privacidade e avisos", text: "PIN, modo discreto e lembretes de contas." },

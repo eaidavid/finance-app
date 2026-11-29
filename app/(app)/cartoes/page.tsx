@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, CreditCard, Plus } from "lucide-react";
+import { Calculator, ChevronLeft, ChevronRight, CreditCard, Plus } from "lucide-react";
+import { PurchaseSimulator } from "@/components/simulator";
 import { useFinance } from "@/lib/store";
 import { addMonths, money, monthLabel, parseMoney, shortDate, today } from "@/lib/format";
 import { closingDate, invoiceMonthFor } from "@/lib/invoice";
@@ -16,6 +17,7 @@ export default function Cartoes() {
   const [selected, setSelected] = useState(0);
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<Card | "new" | null>(null);
+  const [simulating, setSimulating] = useState(false);
 
   const card = cards[Math.min(selected, cards.length - 1)];
 
@@ -44,11 +46,19 @@ export default function Cartoes() {
               {cards.map((c, i) => <span key={c.id} className={cx("h-1.5 rounded-full transition-all", i === selected ? "w-4 bg-ink" : "w-1.5 bg-line")} />)}
             </div>
           )}
+          <button type="button" data-tour="simular" onClick={() => setSimulating(true)} className="press mt-4 flex w-full items-center gap-3 rounded-[20px] bg-surface p-3.5 text-left">
+            <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-brand-soft text-brand"><Calculator size={20} /></span>
+            <span className="flex-1"><b className="block text-[15px]">Simular compra</b><span className="text-[13px] text-muted">Veja se cabe antes de parcelar</span></span>
+            <ChevronRight size={18} className="text-subtle" />
+          </button>
           <CardDetail key={card.id} card={card} offset={offset} setOffset={setOffset} onEdit={() => setEditing(card)} />
         </>
       )}
 
       <CardSheet card={editing} onClose={() => setEditing(null)} />
+      <Sheet open={simulating} onClose={() => setSimulating(false)} title="Simular compra">
+        {simulating && card && <PurchaseSimulator initialCard={card.id} onDone={() => setSimulating(false)} />}
+      </Sheet>
     </>
   );
 }
