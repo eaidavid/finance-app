@@ -3,10 +3,10 @@ import "./globals.css";
 import { ServiceWorker } from "@/components/service-worker";
 
 export const metadata: Metadata = {
-  title: "Finança",
+  title: "Grana",
   description: "Seu dinheiro organizado. Sobra mais todo mês.",
-  applicationName: "Finança",
-  appleWebApp: { capable: true, title: "Finança", statusBarStyle: "default" },
+  applicationName: "Grana",
+  appleWebApp: { capable: true, title: "Grana", statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 

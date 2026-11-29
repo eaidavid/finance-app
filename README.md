@@ -1,4 +1,4 @@
-# Finança
+# Grana
 
 App de finanças pessoais para quem é CLT, PJ ou os dois e quer largar o caderno.
 Funciona no navegador e pode ser instalado no celular como app (PWA).

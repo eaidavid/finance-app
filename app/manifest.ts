@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Finança",
-    short_name: "Finança",
+    name: "Grana",
+    short_name: "Grana",
     description: "Controle de gastos, cartão, orçamento e metas para sobrar mais todo mês.",
     lang: "pt-BR",
     start_url: "/",

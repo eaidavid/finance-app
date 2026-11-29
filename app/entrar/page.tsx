@@ -62,7 +62,10 @@ export default function Entrar() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-6 pt-[calc(env(safe-area-inset-top)+48px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
-      <img src="/icons/icon-192.png" alt="" className="h-16 w-16 rounded-[20px]" />
+      <div className="flex items-center gap-3">
+        <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-[15px]" />
+        <span className="font-display text-[26px] font-bold tracking-tight">Grana</span>
+      </div>
       <h1 className="font-display mt-6 text-[32px] leading-tight font-bold tracking-tight">Seu dinheiro organizado.<br /><span className="text-brand">Sobra mais todo mês.</span></h1>
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-4">

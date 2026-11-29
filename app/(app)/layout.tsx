@@ -37,7 +37,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <img src="/icons/icon-192.png" alt="Finança" className="h-16 w-16 animate-pulse rounded-[20px]" />
+      <img src="/icons/icon-192.png" alt="Grana" className="h-16 w-16 animate-pulse rounded-[20px]" />
     </div>
   );
 }

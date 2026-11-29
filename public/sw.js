@@ -1,5 +1,5 @@
-// Finança service worker: makes the app installable and shows an offline screen.
-const CACHE = "financa-v1";
+// Grana service worker: makes the app installable and shows an offline screen.
+const CACHE = "grana-v1";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {
