@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CreditCard, Plus } from "lucide-react";
 import { useFinance } from "@/lib/store";
-import { addMonths, money, monthLabel, shortDate, today } from "@/lib/format";
+import { addMonths, money, monthLabel, parseMoney, shortDate, today } from "@/lib/format";
 import { closingDate, invoiceMonthFor } from "@/lib/invoice";
 import { activeInstallments, cardSnapshot } from "@/lib/selectors";
 import type { Card } from "@/lib/types";
 import { CARD_COLORS } from "@/components/icons";
 import { TxRow } from "@/components/tx-row";
-import { Button, Empty, Field, Group, IconButton, PageHeader, Row, Section, Sheet, cx, inputClass } from "@/components/ui";
+import { Button, ConfirmButton, Empty, Field, Group, IconButton, PageHeader, Row, Section, Sheet, cx, inputClass } from "@/components/ui";
 
 export default function Cartoes() {
   const { cards, transactions } = useFinance();
@@ -27,23 +27,25 @@ export default function Cartoes() {
         <Empty icon={<CreditCard size={24} />} title="Nenhum cartão cadastrado"
           action={<button type="button" onClick={() => setEditing("new")} className="press rounded-full bg-brand px-5 py-2.5 text-[14px] font-bold text-white">Adicionar cartão</button>} />
       ) : (
-        <CardDetail key={card.id} card={card} offset={offset} setOffset={setOffset} onEdit={() => setEditing(card)}
-          carousel={
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5"
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                const i = Math.round(el.scrollLeft / (el.clientWidth - 28));
-                if (i !== selected && cards[i]) { setSelected(i); setOffset(0); }
-              }}>
-              {cards.map((c) => <CardVisual key={c.id} card={c} txs={transactions} />)}
-            </div>
-          }
-          dots={cards.length > 1 && (
+        <>
+          {/* The carousel lives outside the per-card detail, so changing card never resets its scroll. */}
+          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const first = el.firstElementChild as HTMLElement | null;
+              const step = first ? first.offsetWidth + 12 : el.clientWidth;
+              const i = Math.min(Math.max(Math.round(el.scrollLeft / step), 0), cards.length - 1);
+              if (i !== selected) { setSelected(i); setOffset(0); }
+            }}>
+            {cards.map((c) => <CardVisual key={c.id} card={c} txs={transactions} />)}
+          </div>
+          {cards.length > 1 && (
             <div className="mt-3 flex justify-center gap-1.5">
               {cards.map((c, i) => <span key={c.id} className={cx("h-1.5 rounded-full transition-all", i === selected ? "w-4 bg-ink" : "w-1.5 bg-line")} />)}
             </div>
           )}
-        />
+          <CardDetail key={card.id} card={card} offset={offset} setOffset={setOffset} onEdit={() => setEditing(card)} />
+        </>
       )}
 
       <CardSheet card={editing} onClose={() => setEditing(null)} />
@@ -74,9 +76,7 @@ function CardVisual({ card, txs }: { card: Card; txs: ReturnType<typeof useFinan
   );
 }
 
-function CardDetail({ card, offset, setOffset, onEdit, carousel, dots }: {
-  card: Card; offset: number; setOffset: (n: number) => void; onEdit: () => void; carousel: React.ReactNode; dots: React.ReactNode;
-}) {
+function CardDetail({ card, offset, setOffset, onEdit }: { card: Card; offset: number; setOffset: (n: number) => void; onEdit: () => void }) {
   const { transactions } = useFinance();
   const open = invoiceMonthFor(today(), card.closing_day);
   const invoice = addMonths(open, offset);
@@ -87,9 +87,6 @@ function CardDetail({ card, offset, setOffset, onEdit, carousel, dots }: {
 
   return (
     <>
-      {carousel}
-      {dots}
-
       <div className="mt-4 grid grid-cols-3 gap-2.5">
         <Stat label="Fecha" value={`dia ${card.closing_day}`} />
         <Stat label="Vence" value={shortDate(snap.due)} />
@@ -161,8 +158,8 @@ function CardForm({ card, onDone }: { card: Card | null; onDone: () => void }) {
   async function save() {
     if (!valid) return;
     setBusy(true);
-    await saveCard({ id: card?.id, name: name.trim(), last4: last4 || null, credit_limit: Number(limit.replace(/\./g, "").replace(",", ".")) || 0, closing_day: Number(closing), due_day: Number(due), color });
-    onDone();
+    try { await saveCard({ id: card?.id, name: name.trim(), last4: last4 || null, credit_limit: parseMoney(limit), closing_day: Number(closing), due_day: Number(due), color }); onDone(); }
+    catch { setBusy(false); }
   }
 
   return (
@@ -189,7 +186,7 @@ function CardForm({ card, onDone }: { card: Card | null; onDone: () => void }) {
         ))}
       </div>
       <Button onClick={save} disabled={!valid || busy}>Salvar cartão</Button>
-      {card && <Button variant="danger" onClick={async () => { setBusy(true); await deleteCard(card.id); onDone(); }}>Excluir cartão e compras</Button>}
+      {card && <ConfirmButton onConfirm={async () => { await deleteCard(card.id); onDone(); }}>Excluir cartão e compras</ConfirmButton>}
     </div>
   );
 }

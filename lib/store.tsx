@@ -31,13 +31,20 @@ type State = {
   transactions: Transaction[];
 };
 
+type TxPatch = Partial<Pick<Transaction, "amount" | "description" | "category_id" | "date" | "method">>;
+
 type Store = State & {
+  toast: string;
+  notify: (message: string) => void;
   reload: () => Promise<void>;
+  updateTransaction: (id: number, patch: TxPatch) => Promise<void>;
+  saveCategory: (c: Omit<Category, "id" | "position"> & { id?: number }) => Promise<void>;
+  deleteCategory: (id: number) => Promise<void>;
   addTransaction: (tx: NewTx) => Promise<void>;
   deleteTransaction: (id: number) => Promise<void>;
   saveCard: (card: Omit<Card, "id"> & { id?: number }) => Promise<void>;
   deleteCard: (id: number) => Promise<void>;
-  saveRecurring: (r: Omit<Recurring, "id" | "active"> & { id?: number }) => Promise<void>;
+  saveRecurring: (r: Omit<Recurring, "id" | "active"> & { id?: number; active?: boolean }) => Promise<void>;
   deleteRecurring: (id: number) => Promise<void>;
   setBudget: (categoryId: number, amount: number) => Promise<void>;
   saveGoal: (g: Omit<Goal, "id"> & { id?: number }) => Promise<void>;
@@ -62,6 +69,11 @@ function windowStart() {
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State>(empty);
+  const [toast, setToast] = useState("");
+  const notify = useCallback((message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast((t) => (t === message ? "" : t)), 3200);
+  }, []);
 
   const reload = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser();
@@ -123,6 +135,28 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, transactions: sortTx([...num<Transaction>(data), ...s.transactions]) }));
   }, [supabase, state.accounts, state.cards]);
 
+  const updateTransaction = useCallback(async (id: number, patch: TxPatch) => {
+    const tx = state.transactions.find((t) => t.id === id);
+    if (!tx) return;
+    // Description and category describe the purchase, so they follow every installment.
+    const shared: TxPatch = {};
+    if (patch.description !== undefined) shared.description = patch.description;
+    if (patch.category_id !== undefined) shared.category_id = patch.category_id;
+    const own: TxPatch = { ...patch };
+    if (tx.installment_group) { delete own.date; delete own.method; }
+    const { error } = await supabase.from("transactions").update(own).eq("id", id);
+    if (error) throw error;
+    if (tx.installment_group && Object.keys(shared).length) {
+      const res = await supabase.from("transactions").update(shared).eq("installment_group", tx.installment_group);
+      if (res.error) throw res.error;
+    }
+    setState((s) => ({
+      ...s,
+      transactions: sortTx(s.transactions.map((t) =>
+        t.id === id ? { ...t, ...own } : tx.installment_group && t.installment_group === tx.installment_group ? { ...t, ...shared } : t)),
+    }));
+  }, [supabase, state.transactions]);
+
   const deleteTransaction = useCallback(async (id: number) => {
     const tx = state.transactions.find((t) => t.id === id);
     const query = tx?.installment_group
@@ -181,19 +215,32 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     window.location.replace(new URL("/entrar", window.location.href));
   }, [supabase]);
 
+  // Every write reports a failure on screen instead of failing silently.
+  const guard = <A extends unknown[]>(fn: (...a: A) => Promise<void>) => async (...a: A) => {
+    try { await fn(...a); } catch (e) { notify("Não deu para salvar. Confira a internet e tente de novo."); throw e; }
+  };
+
   const value: Store = {
     ...state,
+    toast,
+    notify,
     reload,
-    addTransaction,
-    deleteTransaction,
-    saveCard: (c) => upsert<Card>("cards", "cards", c),
-    deleteCard: (id) => remove("cards", "cards", id),
-    saveRecurring: (r) => upsert<Recurring>("recurrings", "recurrings", r),
-    deleteRecurring: (id) => remove("recurrings", "recurrings", id),
-    setBudget,
-    saveGoal: (g) => upsert<Goal>("goals", "goals", g),
-    deleteGoal: (id) => remove("goals", "goals", id),
-    updateProfile,
+    addTransaction: guard(addTransaction),
+    updateTransaction: guard(updateTransaction),
+    deleteTransaction: guard(deleteTransaction),
+    saveCategory: guard((c) => upsert<Category>("categories", "categories", { ...c, position: state.categories.length + 1 })),
+    deleteCategory: guard(async (id) => {
+      await remove("categories", "categories", id);
+      setState((s) => ({ ...s, transactions: s.transactions.map((t) => (t.category_id === id ? { ...t, category_id: null } : t)), budgets: s.budgets.filter((b) => b.category_id !== id) }));
+    }),
+    saveCard: guard((c) => upsert<Card>("cards", "cards", c)),
+    deleteCard: guard(async (id) => { await remove("cards", "cards", id); setState((s) => ({ ...s, transactions: s.transactions.filter((t) => t.card_id !== id) })); }),
+    saveRecurring: guard((r) => upsert<Recurring>("recurrings", "recurrings", r)),
+    deleteRecurring: guard((id) => remove("recurrings", "recurrings", id)),
+    setBudget: guard(setBudget),
+    saveGoal: guard((g) => upsert<Goal>("goals", "goals", g)),
+    deleteGoal: guard((id) => remove("goals", "goals", id)),
+    updateProfile: guard(updateProfile),
     signOut,
     categoryById: (id) => state.categories.find((c) => c.id === id),
   };

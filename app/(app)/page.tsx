@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Bell, CreditCard, Target } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, CreditCard, Target, Wallet } from "lucide-react";
 import { useFinance } from "@/lib/store";
-import { dayLabel, firstName, greeting, money, moneyParts, monthKey, monthLabel, parseDate, shortDate, today } from "@/lib/format";
-import { budgetStatus, cardSnapshot, monthSummary, pendingRecurrings } from "@/lib/selectors";
-import { CategoryIcon } from "@/components/icons";
-import { TxRow } from "@/components/tx-row";
+import { daysLeftInMonth, firstName, greeting, money, moneyParts, monthKey, monthLabel, shortDate, today } from "@/lib/format";
+import { budgetStatus, cardSnapshot, invoicesDueIn, monthSummary, spendable } from "@/lib/selectors";
+import { ProjectedRow, TxRow } from "@/components/tx-row";
 import { Bar, Group, Row, Section } from "@/components/ui";
 
 export default function Home() {
-  const { profile, transactions, budgets, cards, recurrings, categoryById, addTransaction } = useFinance();
+  const { profile, transactions, budgets, cards, recurrings } = useFinance();
   const month = monthKey(new Date());
   const summary = monthSummary(transactions, month);
   const budget = budgetStatus(transactions, budgets, month);
-  const pending = pendingRecurrings(recurrings, transactions, 7);
+  const plan = spendable(recurrings, transactions, cards);
+  const toPay = plan.pending.filter((p) => p.recurring.type === "expense");
+  const toReceive = plan.pending.filter((p) => p.recurring.type === "income");
+  const invoices = invoicesDueIn(cards, transactions, month).filter((i) => i.due >= today());
+  const days = daysLeftInMonth();
   const recent = transactions.filter((t) => t.date <= today()).slice(0, 5);
   const [big, cents] = moneyParts(summary.left);
   const d = new Date();
@@ -32,7 +35,7 @@ export default function Home() {
         <div className="flex gap-2.5">
           <Link href="/planejar?aba=fixas" aria-label="Contas a pagar" className="press relative grid h-11 w-11 place-items-center rounded-2xl bg-surface">
             <Bell size={21} />
-            {pending.length > 0 && <span className="absolute top-2.5 right-3 h-2 w-2 rounded-full border-2 border-surface bg-negative" />}
+            {toPay.some((p) => p.overdue) && <span className="absolute top-2.5 right-3 h-2 w-2 rounded-full border-2 border-surface bg-negative" />}
           </Link>
           <Link href="/perfil" aria-label="Perfil" className="press grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft font-bold text-brand">
             {(firstName(profile?.name ?? "")[0] ?? "?").toUpperCase()}
@@ -62,6 +65,18 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mt-3 flex items-center gap-3.5 rounded-[20px] bg-surface p-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-soft text-brand"><Wallet size={22} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-muted">Pode gastar até o fim do mês</p>
+          <p className={`font-display text-[22px] font-bold ${plan.free < 0 ? "text-negative" : ""}`}>{money(plan.free)}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[13px] text-muted">por dia</p>
+          <p className="font-display text-[18px] font-bold">{plan.free > 0 ? money(plan.free / days, { cents: false }) : "R$ 0"}</p>
+        </div>
+      </div>
+
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <Link href="/cartoes" className="press rounded-[20px] bg-surface p-3.5">
           <div className="flex items-center justify-between">
@@ -88,28 +103,24 @@ export default function Home() {
         </Link>
       </div>
 
-      {pending.length > 0 && (
-        <Section title="Próximos 7 dias">
+      {(toPay.length > 0 || invoices.length > 0) && (
+        <Section title={`Ainda a pagar · ${money(plan.toPay, { cents: false })}`}>
           <Group>
-            {pending.map(({ recurring: r, date, overdue }) => {
-              const cat = categoryById(r.category_id);
-              const income = r.type === "income";
-              return (
-                <Row key={r.id}
-                  left={<CategoryIcon icon={cat?.icon ?? "receipt"} color={cat?.color ?? "amber"} size={38} />}
-                  title={r.description}
-                  subtitle={<span className={overdue ? "text-negative" : ""}>{overdue ? `atrasado · ${shortDate(date)}` : dayLabel(date) === "Hoje" ? "hoje" : `dia ${parseDate(date).getDate()}`} · {money(r.amount)}</span>}
-                  right={
-                    <button type="button"
-                      onClick={() => addTransaction({ type: r.type, amount: r.amount, description: r.description, category_id: r.category_id, date: today(), method: r.method, recurring_id: r.id })}
-                      className="press rounded-full bg-brand-soft px-3.5 py-2 text-[13px] font-bold text-brand">
-                      {income ? "Recebi" : "Paguei"}
-                    </button>
-                  }
-                />
-              );
-            })}
+            {invoices.map((inv) => (
+              <Link key={inv.card.id} href="/cartoes" className="block">
+                <Row left={<span className="grid h-[38px] w-[38px] place-items-center rounded-[12px] bg-[#EFEAFB] text-[#6741D9]"><CreditCard size={19} /></span>}
+                  title={`Fatura ${inv.card.name}`} subtitle={`vence ${shortDate(inv.due)}`}
+                  right={<span className="text-[15px] font-semibold">{money(inv.total)}</span>} />
+              </Link>
+            ))}
+            {toPay.map((p) => <ProjectedRow key={p.recurring.id} item={p} />)}
           </Group>
+        </Section>
+      )}
+
+      {toReceive.length > 0 && (
+        <Section title="A receber">
+          <Group>{toReceive.map((p) => <ProjectedRow key={p.recurring.id} item={p} />)}</Group>
         </Section>
       )}
 

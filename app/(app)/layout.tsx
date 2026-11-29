@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FinanceProvider, useFinance } from "@/lib/store";
 import { TabBar } from "@/components/tab-bar";
 import { AddSheet } from "@/components/add-sheet";
+import { Toast } from "@/components/ui";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,7 +16,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { loading, profile } = useFinance();
+  const { loading, profile, toast } = useFinance();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
 
@@ -30,6 +31,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       {children}
       <TabBar onAdd={() => setAdding(true)} />
       <AddSheet open={adding} onClose={() => setAdding(false)} />
+      <Toast message={toast} />
     </div>
   );
 }

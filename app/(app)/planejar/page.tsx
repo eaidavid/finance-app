@@ -4,12 +4,12 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CalendarClock, Plus, Target } from "lucide-react";
 import { useFinance } from "@/lib/store";
-import { money, monthKey, shortDate } from "@/lib/format";
+import { money, monthKey, parseMoney, shortDate, today } from "@/lib/format";
 import { budgetStatus, categoriesOf, pendingRecurrings } from "@/lib/selectors";
 import type { Goal, Method, Recurring } from "@/lib/types";
 import { METHOD_LABEL } from "@/lib/types";
 import { CategoryIcon, ICONS, TONES } from "@/components/icons";
-import { Bar, Button, Chip, Empty, Field, Group, IconButton, PageHeader, Ring, Row, Section, Segmented, Sheet, cx, inputClass } from "@/components/ui";
+import { Bar, Button, Chip, ConfirmButton, Empty, Field, Group, IconButton, PageHeader, Ring, Row, Section, Segmented, Sheet, cx, inputClass } from "@/components/ui";
 
 type Tab = "orcamento" | "metas" | "fixas";
 
@@ -116,7 +116,7 @@ function BudgetForm({ categoryId, current, onSave }: { categoryId: number; curre
       <Field label="Quanto quer gastar por mês (R$)">
         <input autoFocus inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className={inputClass} placeholder="500" />
       </Field>
-      <Button onClick={() => onSave(Number(value.replace(/\./g, "").replace(",", ".")) || 0)}>Salvar limite</Button>
+      <Button onClick={() => onSave(parseMoney(value))}>Salvar limite</Button>
       {current > 0 && <Button variant="ghost" onClick={() => onSave(0)}>Remover limite</Button>}
     </div>
   );
@@ -169,7 +169,8 @@ function GoalForm({ goal, onDone }: { goal: Goal | null; onDone: () => void }) {
   const [target, setTarget] = useState(goal ? String(goal.target) : "");
   const [deposit, setDeposit] = useState("");
   const [busy, setBusy] = useState(false);
-  const parse = (v: string) => Number(v.replace(/\./g, "").replace(",", ".")) || 0;
+  const parse = parseMoney;
+  const run = async (g: Goal) => { setBusy(true); try { await saveGoal(g); onDone(); } catch { setBusy(false); } };
 
   if (goal) {
     return (
@@ -180,9 +181,14 @@ function GoalForm({ goal, onDone }: { goal: Goal | null; onDone: () => void }) {
           <div className="my-2"><Bar value={goal.saved / goal.target} /></div>
           <p className="text-[13px] text-subtle">Faltam {money(Math.max(goal.target - goal.saved, 0))} de {money(goal.target)}</p>
         </div>
-        <Field label="Guardar agora (R$)"><input autoFocus inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} className={inputClass} placeholder="200" /></Field>
-        <Button disabled={busy || parse(deposit) <= 0} onClick={async () => { setBusy(true); await saveGoal({ ...goal, saved: goal.saved + parse(deposit) }); onDone(); }}>Guardar</Button>
-        <Button variant="danger" disabled={busy} onClick={async () => { setBusy(true); await deleteGoal(goal.id); onDone(); }}>Excluir meta</Button>
+        <Field label="Valor (R$)"><input autoFocus inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} className={inputClass} placeholder="200" /></Field>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button disabled={busy || parse(deposit) <= 0} onClick={() => run({ ...goal, saved: goal.saved + parse(deposit) })}>Guardar</Button>
+          <Button variant="ghost" disabled={busy || parse(deposit) <= 0 || parse(deposit) > goal.saved} onClick={() => run({ ...goal, saved: Math.max(goal.saved - parse(deposit), 0) })}>Retirar</Button>
+        </div>
+        <Field label="Meta total (R$)"><input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass} /></Field>
+        <Button variant="ghost" disabled={busy || parse(target) <= 0 || parse(target) === goal.target} onClick={() => run({ ...goal, target: parse(target) })}>Salvar nova meta</Button>
+        <ConfirmButton onConfirm={async () => { await deleteGoal(goal.id); onDone(); }}>Excluir meta</ConfirmButton>
       </div>
     );
   }
@@ -195,9 +201,7 @@ function GoalForm({ goal, onDone }: { goal: Goal | null; onDone: () => void }) {
       <Field label="Nome"><input value={name} onChange={(e) => { setName(e.target.value); setPreset(null); }} className={inputClass} /></Field>
       <Field label="Quanto quer juntar (R$)"><input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass} placeholder="10000" /></Field>
       <Button disabled={busy || !name.trim() || parse(target) <= 0} onClick={async () => {
-        setBusy(true);
-        await saveGoal({ name: name.trim(), icon: preset?.icon ?? "target", color: preset?.color ?? "green", target: parse(target), saved: 0, deadline: null });
-        onDone();
+        await run({ id: 0, name: name.trim(), icon: preset?.icon ?? "target", color: preset?.color ?? "green", target: parse(target), saved: 0, deadline: null });
       }}>Criar meta</Button>
     </div>
   );
@@ -209,7 +213,7 @@ function Fixas({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean)
   const pending = new Set(pendingRecurrings(recurrings, transactions, 31).map((p) => p.recurring.id));
   const income = recurrings.filter((r) => r.type === "income");
   const expense = recurrings.filter((r) => r.type === "expense");
-  const totalOut = expense.reduce((s, r) => s + r.amount, 0);
+  const totalOut = expense.filter((r) => r.active).reduce((s, r) => s + r.amount, 0);
 
   const list = (items: Recurring[]) => (
     <Group>
@@ -219,7 +223,7 @@ function Fixas({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean)
           <Row key={r.id} onClick={() => setEditing(r)}
             left={<CategoryIcon icon={c?.icon ?? "receipt"} color={c?.color ?? "amber"} size={38} />}
             title={r.description}
-            subtitle={`todo dia ${r.day} · ${pending.has(r.id) ? (r.type === "income" ? "a receber" : "a pagar") : r.type === "income" ? "recebido" : "pago"}`}
+            subtitle={`todo dia ${r.day} · ${!r.active ? "pausada" : pending.has(r.id) ? (r.type === "income" ? "a receber" : "a pagar") : r.type === "income" ? "recebido" : "pago"}`}
             right={<span className={cx("text-[15px] font-semibold", r.type === "income" && "text-brand")}>{money(r.amount)}</span>} />
         );
       })}
@@ -248,7 +252,7 @@ function Fixas({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean)
 const BILL_PRESETS = ["Aluguel", "Condomínio", "Luz", "Água", "Internet", "Celular", "Academia", "Plano de saúde", "Escola", "DAS"];
 
 function RecurringForm({ item, onDone }: { item: Recurring | null; onDone: () => void }) {
-  const { categories, saveRecurring, deleteRecurring } = useFinance();
+  const { categories, transactions, recurrings, saveRecurring, deleteRecurring, addTransaction } = useFinance();
   const [type, setType] = useState<"expense" | "income">(item?.type ?? "expense");
   const [description, setDescription] = useState(item?.description ?? "");
   const [amount, setAmount] = useState(item ? String(item.amount) : "");
@@ -256,12 +260,35 @@ function RecurringForm({ item, onDone }: { item: Recurring | null; onDone: () =>
   const [categoryId, setCategoryId] = useState<number | null>(item?.category_id ?? null);
   const [method, setMethod] = useState<Method>(item?.method ?? "boleto");
   const [busy, setBusy] = useState(false);
-  const value = Number(amount.replace(/\./g, "").replace(",", ".")) || 0;
+  const value = parseMoney(amount);
+  const done = item ? !pendingRecurrings(recurrings, transactions, 31).some((p) => p.recurring.id === item.id) : false;
+  const save = async (extra: Partial<Recurring> = {}) => {
+    setBusy(true);
+    try {
+      await saveRecurring({ id: item?.id, description: description.trim(), type, amount: value, day: Number(day), category_id: categoryId, method: type === "income" ? "pix" : method, ...extra });
+      onDone();
+    } catch { setBusy(false); }
+  };
   const valid = description.trim() && value > 0 && Number(day) >= 1 && Number(day) <= 31;
   const cats = categoriesOf(categories, type);
 
   return (
     <div className="flex flex-col gap-4">
+      {item && item.active && (
+        <div className="flex items-center gap-3 rounded-[20px] bg-surface p-4">
+          <div className="flex-1">
+            <p className="text-[13px] text-muted">Este mês</p>
+            <p className="text-[16px] font-bold">{done ? (item.type === "income" ? "Recebido" : "Pago") : (item.type === "income" ? "A receber" : "A pagar")}</p>
+          </div>
+          {!done && (
+            <button type="button" disabled={busy}
+              onClick={async () => { setBusy(true); try { await addTransaction({ type: item.type, amount: item.amount, description: item.description, category_id: item.category_id, date: today(), method: item.method, recurring_id: item.id }); onDone(); } catch { setBusy(false); } }}
+              className="press rounded-full bg-brand px-4 py-2.5 text-[14px] font-bold text-white disabled:opacity-50">
+              {item.type === "income" ? "Recebi agora" : "Paguei agora"}
+            </button>
+          )}
+        </div>
+      )}
       <Segmented value={type} onChange={(v) => { setType(v); setCategoryId(null); }} options={[{ value: "expense", label: "Conta a pagar" }, { value: "income", label: "Entrada fixa" }]} />
       {type === "expense" && !item && (
         <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
@@ -286,12 +313,9 @@ function RecurringForm({ item, onDone }: { item: Recurring | null; onDone: () =>
           {(["boleto", "pix", "debito"] as Method[]).map((m) => <Chip key={m} active={method === m} onClick={() => setMethod(m)}>{METHOD_LABEL[m]}</Chip>)}
         </div>
       )}
-      <Button disabled={!valid || busy} onClick={async () => {
-        setBusy(true);
-        await saveRecurring({ id: item?.id, description: description.trim(), type, amount: value, day: Number(day), category_id: categoryId, method: type === "income" ? "pix" : method });
-        onDone();
-      }}>Salvar</Button>
-      {item && <Button variant="danger" disabled={busy} onClick={async () => { setBusy(true); await deleteRecurring(item.id); onDone(); }}>Excluir</Button>}
+      <Button disabled={!valid || busy} onClick={() => save()}>Salvar</Button>
+      {item && <Button variant="ghost" disabled={busy || !valid} onClick={() => save({ active: !item.active })}>{item.active ? "Pausar" : "Reativar"}</Button>}
+      {item && <ConfirmButton onConfirm={async () => { await deleteRecurring(item.id); onDone(); }}>Excluir</ConfirmButton>}
     </div>
   );
 }

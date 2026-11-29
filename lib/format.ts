@@ -80,3 +80,16 @@ export function greeting(now = new Date()) {
 export function firstName(name: string) {
   return (name || "").trim().split(/\s+/)[0] || "";
 }
+
+/** Parses "1.234,56", "1234,56" or "1234.56" into a number (0 when empty or invalid). */
+export function parseMoney(input: string) {
+  const s = input.trim().replace(/[R$\s]/g, "");
+  if (!s) return 0;
+  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  const n = Number(normalized);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+}
+
+export function daysLeftInMonth(now = new Date()) {
+  return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1; // today included
+}

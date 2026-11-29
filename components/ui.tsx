@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -176,6 +176,35 @@ export function Keypad({ cents, onChange }: { cents: number; onChange: (cents: n
           {k === "del" ? "⌫" : k}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Destructive button that needs a second tap, so nothing is deleted by accident. */
+export function ConfirmButton({ children, onConfirm, disabled }: { children: ReactNode; onConfirm: () => Promise<void> | void; disabled?: boolean }) {
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = window.setTimeout(() => setArmed(false), 3000);
+    return () => window.clearTimeout(t);
+  }, [armed]);
+  return (
+    <Button variant="danger" disabled={disabled || busy} onClick={async () => {
+      if (!armed) { setArmed(true); return; }
+      setBusy(true);
+      try { await onConfirm(); } catch { setBusy(false); setArmed(false); }
+    }}>
+      {armed ? "Toque de novo para confirmar" : children}
+    </Button>
+  );
+}
+
+export function Toast({ message }: { message: string }) {
+  if (!message) return null;
+  return (
+    <div role="status" className="animate-fade fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-[60] mx-auto max-w-[440px] rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-semibold text-white shadow-lg">
+      {message}
     </div>
   );
 }

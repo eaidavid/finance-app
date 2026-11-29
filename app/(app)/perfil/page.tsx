@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Briefcase, CalendarClock, ChevronRight, CreditCard, FileText, KeyRound, LogOut, ShieldCheck, Smartphone, Target, Wallet } from "lucide-react";
+import { Briefcase, Shapes, CalendarClock, ChevronRight, CreditCard, FileText, KeyRound, LogOut, ShieldCheck, Smartphone, Target, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { CategoryManager } from "@/components/categories";
 import { useFinance } from "@/lib/store";
-import { money } from "@/lib/format";
+import { money, parseMoney } from "@/lib/format";
 import type { IncomeType } from "@/lib/types";
 import { Button, Chip, Field, Group, PageHeader, Row, Section, Sheet, inputClass } from "@/components/ui";
 
@@ -23,6 +24,7 @@ export default function Perfil() {
   const [editing, setEditing] = useState(false);
   const [install, setInstall] = useState(false);
   const [password, setPassword] = useState(false);
+  const [cats, setCats] = useState(false);
   if (!profile) return null;
   const initial = (profile.name.trim()[0] ?? "?").toUpperCase();
 
@@ -53,6 +55,7 @@ export default function Perfil() {
         <Group>
           <Link href="/cartoes" className="block"><Row left={<RowIcon bg="#EFEAFB" fg="#6741D9"><CreditCard size={19} /></RowIcon>} title="Cartões" right={<span className="flex items-center gap-1 text-[14px] text-muted">{cards.length}{chevron}</span>} /></Link>
           <Link href="/planejar?aba=fixas" className="block"><Row left={<RowIcon bg="#FFF4DB" fg="#B7700B"><CalendarClock size={19} /></RowIcon>} title="Contas fixas" right={<span className="flex items-center gap-1 text-[14px] text-muted">{recurrings.length}{chevron}</span>} /></Link>
+          <Row onClick={() => setCats(true)} left={<RowIcon bg="#E3F5F3" fg="#0B7285"><Shapes size={19} /></RowIcon>} title="Categorias" right={chevron} />
           <Link href="/planejar?aba=metas" className="block"><Row left={<RowIcon bg="#E6F4ED" fg="#0E7C5A"><Target size={19} /></RowIcon>} title="Metas" right={<span className="flex items-center gap-1 text-[14px] text-muted">{goals.length}{chevron}</span>} /></Link>
         </Group>
       </Section>
@@ -75,6 +78,10 @@ export default function Perfil() {
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Minha renda">
         {editing && <IncomeForm onDone={() => setEditing(false)} />}
+      </Sheet>
+
+      <Sheet open={cats} onClose={() => setCats(false)} title="Categorias">
+        {cats && <CategoryManager />}
       </Sheet>
 
       <Sheet open={password} onClose={() => setPassword(false)} title="Alterar senha">
@@ -106,8 +113,7 @@ function IncomeForm({ onDone }: { onDone: () => void }) {
       <div className="flex flex-wrap gap-2">{Object.entries(PAYDAY_LABEL).map(([k, l]) => <Chip key={k} active={payday === k} onClick={() => setPayday(k)}>{l}</Chip>)}</div>
       <Button disabled={busy} onClick={async () => {
         setBusy(true);
-        await updateProfile({ name: name.trim(), income_type: type, salary: Number(salary.replace(/\./g, "").replace(",", ".")) || 0, payday });
-        onDone();
+        try { await updateProfile({ name: name.trim(), income_type: type, salary: parseMoney(salary), payday }); onDone(); } catch { setBusy(false); }
       }}>Salvar</Button>
     </div>
   );
