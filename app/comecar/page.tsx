@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Briefcase, Check, FileText, PartyPopper, Wallet } from "lucide-react";
 import { skipAllTours } from "@/components/tour";
 import { today } from "@/lib/format";
+import { BANKS } from "@/lib/banks";
 import { createClient } from "@/lib/supabase/client";
 import type { IncomeType } from "@/lib/types";
 import { Button, Chip, Field, cx, inputClass } from "@/components/ui";
@@ -25,7 +26,6 @@ const BILLS: { name: string; day: string; cat: RegExp }[] = [
   { name: "Streaming", day: "15", cat: /assinatura|lazer/i },
 ];
 const PAYDAYS = [["1", "1º"], ["5util", "5º dia útil"], ["15", "15"], ["20", "20"]] as const;
-const BANKS: [string, string][] = [["Nubank", "roxo"], ["Itaú", "laranja"], ["Inter", "laranja"], ["C6", "preto"], ["Bradesco", "vermelho"], ["Santander", "vermelho"], ["Caixa", "azul"], ["BB", "azul"]];
 
 export default function Comecar() {
   const [step, setStep] = useState(1);
@@ -33,6 +33,8 @@ export default function Comecar() {
   const [salaryCents, setSalaryCents] = useState(0);
   const [payday, setPayday] = useState("5util");
   const [bank, setBank] = useState<[string, string] | null>(null);
+  const [allBanks, setAllBanks] = useState(false);
+  const [query, setQuery] = useState("");
   const [closing, setClosing] = useState("");
   const [due, setDue] = useState("");
   const [limit, setLimit] = useState("");
@@ -203,14 +205,22 @@ export default function Comecar() {
         <>
           <h1 className="font-display text-[30px] font-bold tracking-tight">Tem cartão de crédito?</h1>
           <p className="mt-1 mb-5 text-[15px] text-muted">Para acompanhar a fatura e as parcelas.</p>
-          <div className="grid grid-cols-4 gap-2">
-            {BANKS.map((b) => (
+          {allBanks && <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar banco ou loja" className={cx(inputClass, "mb-3")} />}
+          <div className={cx("grid grid-cols-4 gap-2", allBanks && "max-h-[300px] overflow-y-auto")}>
+            {(allBanks ? BANKS.filter(([n]) => n.toLowerCase().includes(query.trim().toLowerCase())) : BANKS.slice(0, 8)).map((b) => (
               <button key={b[0]} type="button" onClick={() => setBank(b)}
-                className={cx("press flex flex-col items-center gap-1.5 rounded-2xl border-2 bg-surface p-2.5 text-[12px] font-semibold", bank?.[0] === b[0] ? "border-brand" : "border-transparent")}>
+                className={cx("press flex flex-col items-center gap-1.5 rounded-2xl border-2 bg-surface p-2.5 text-center text-[12px] leading-tight font-semibold", bank?.[0] === b[0] ? "border-brand" : "border-transparent")}>
                 <span className="h-7 w-10 rounded-md" style={{ background: CARD_COLORS[b[1]] }} />{b[0]}
               </button>
             ))}
+            {allBanks && query.trim() && (
+              <button type="button" onClick={() => setBank([query.trim().slice(0, 30), "preto"])}
+                className={cx("press flex flex-col items-center gap-1.5 rounded-2xl border-2 bg-surface p-2.5 text-[12px] font-semibold", bank?.[0] === query.trim().slice(0, 30) ? "border-brand" : "border-transparent")}>
+                <span className="h-7 w-10 rounded-md" style={{ background: CARD_COLORS.preto }} />Usar “{query.trim().slice(0, 12)}”
+              </button>
+            )}
           </div>
+          {!allBanks && <button type="button" onClick={() => setAllBanks(true)} className="press mt-3 w-full rounded-2xl bg-surface py-3 text-[14px] font-semibold text-brand">Ver todos os bancos e lojas</button>}
           {bank && (
             <div className="mt-5 grid grid-cols-3 gap-3">
               <Field label="Fecha dia"><input inputMode="numeric" value={closing} onChange={(e) => setClosing(e.target.value.replace(/\D/g, "").slice(0, 2))} className={inputClass} placeholder="3" /></Field>

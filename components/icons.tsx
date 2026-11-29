@@ -31,6 +31,10 @@ export const CARD_COLORS: Record<string, string> = {
   azul: "linear-gradient(135deg,#1E3A8A,#3B82F6)",
   verde: "linear-gradient(135deg,#065F46,#10B981)",
   vermelho: "linear-gradient(135deg,#9F1239,#E11D48)",
+  amarelo: "linear-gradient(135deg,#B45309,#F5B700)",
+  ciano: "linear-gradient(135deg,#0E7490,#22B8CF)",
+  rosa: "linear-gradient(135deg,#9D174D,#EC4899)",
+  prata: "linear-gradient(135deg,#475569,#94A3B8)",
 };
 
 export function CategoryIcon({ icon, color, size = 40 }: { icon: string; color: string; size?: number }) {

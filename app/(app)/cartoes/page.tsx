@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Calculator, ChevronLeft, ChevronRight, CreditCard, Plus } from "lucide-react";
 import { PurchaseSimulator } from "@/components/simulator";
+import { BANKS } from "@/lib/banks";
 import { useFinance } from "@/lib/store";
 import { addMonths, money, monthLabel, parseMoney, shortDate, today } from "@/lib/format";
 import { closingDate, invoiceMonthFor } from "@/lib/invoice";
@@ -143,8 +144,6 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-const BANKS = ["Nubank", "Itaú", "Inter", "C6", "Bradesco", "Santander", "Caixa", "BB"];
-const BANK_COLOR: Record<string, string> = { Nubank: "roxo", Inter: "laranja", C6: "preto", Itaú: "laranja", Bradesco: "vermelho", Santander: "vermelho", Caixa: "azul", BB: "azul" };
 
 function CardSheet({ card, onClose }: { card: Card | "new" | null; onClose: () => void }) {
   return (
@@ -175,9 +174,11 @@ function CardForm({ card, onDone }: { card: Card | null; onDone: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-        {BANKS.map((b) => (
-          <button key={b} type="button" onClick={() => { setName(b); setColor(BANK_COLOR[b] ?? color); }}
-            className={cx("press shrink-0 rounded-full border px-3.5 py-2 text-[13.5px] font-semibold", name === b ? "border-ink bg-ink text-white" : "border-line bg-surface")}>{b}</button>
+        {BANKS.map(([b, c]) => (
+          <button key={b} type="button" onClick={() => { setName(b); setColor(c); }}
+            className={cx("press inline-flex shrink-0 items-center gap-2 rounded-full border py-2 pr-3.5 pl-2 text-[13.5px] font-semibold", name === b ? "border-ink bg-ink text-white" : "border-line bg-surface")}>
+            <span className="h-4 w-6 rounded-[4px]" style={{ background: CARD_COLORS[c] }} />{b}
+          </button>
         ))}
       </div>
       <Field label="Nome do cartão"><input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Ex.: Nubank" /></Field>
@@ -189,7 +190,7 @@ function CardForm({ card, onDone }: { card: Card | null; onDone: () => void }) {
         <Field label="Limite (R$)"><input inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} className={inputClass} placeholder="5000" /></Field>
         <Field label="Final"><input inputMode="numeric" value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, "").slice(0, 4))} className={inputClass} placeholder="4821" /></Field>
       </div>
-      <div className="flex gap-2.5">
+      <div className="flex flex-wrap gap-2.5">
         {Object.entries(CARD_COLORS).map(([k, bg]) => (
           <button key={k} type="button" aria-label={`Cor ${k}`} onClick={() => setColor(k)}
             className={cx("press h-10 w-10 rounded-full ring-offset-2 ring-offset-bg", color === k && "ring-2 ring-ink")} style={{ background: bg }} />
