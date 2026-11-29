@@ -24,8 +24,11 @@ export default function Entrar() {
 
   useEffect(() => {
     // Read after hydration: this page is prerendered without query params.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setConfirmed(new URLSearchParams(window.location.search).has("confirmado"));
+    const params = new URLSearchParams(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setConfirmed(params.has("confirmado"));
+    if (params.has("criar")) setMode("criar");
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   async function submit(e: React.FormEvent) {

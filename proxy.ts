@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/entrar", "/auth"];
+const PUBLIC_PATHS = ["/entrar", "/bem-vindo", "/auth"];
 
 // Refreshes the Supabase session cookie and keeps signed-out visitors on the sign-in screen.
 export async function proxy(request: NextRequest) {
@@ -31,10 +31,11 @@ export async function proxy(request: NextRequest) {
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/entrar";
+    // First visit sees the welcome slides; after that, straight to sign-in.
+    url.pathname = request.cookies.has("grana_welcome") ? "/entrar" : "/bem-vindo";
     return NextResponse.redirect(url);
   }
-  if (signedIn && path.startsWith("/entrar")) {
+  if (signedIn && (path.startsWith("/entrar") || path.startsWith("/bem-vindo"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ServiceWorker } from "@/components/service-worker";
+import { InstallGate } from "@/components/install-gate";
 
 export const metadata: Metadata = {
   title: "Grana",
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-BR">
       <body>
-        {children}
+        <InstallGate>{children}</InstallGate>
         <ServiceWorker />
       </body>
     </html>
