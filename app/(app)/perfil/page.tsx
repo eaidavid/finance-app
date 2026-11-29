@@ -49,7 +49,7 @@ export default function Perfil() {
         </div>
       </div>
 
-      <Section title="Minha renda">
+      <Section tour="renda" title="Minha renda">
         <Group>
           <Row onClick={() => setEditing(true)} left={<RowIcon bg="#E6F4ED" fg="#0E7C5A"><Wallet size={19} /></RowIcon>}
             title={profile.income_type === "pj" ? "Pró-labore" : "Salário líquido"} subtitle={PAYDAY_LABEL[profile.payday] ?? `dia ${profile.payday}`}
@@ -59,7 +59,7 @@ export default function Perfil() {
         </Group>
       </Section>
 
-      <Section title="Organização">
+      <Section tour="organizacao" title="Organização">
         <Group>
           <Link href="/cartoes" className="block"><Row left={<RowIcon bg="#EFEAFB" fg="#6741D9"><CreditCard size={19} /></RowIcon>} title="Cartões" right={<span className="flex items-center gap-1 text-[14px] text-muted">{cards.length}{chevron}</span>} /></Link>
           <Link href="/planejar?aba=fixas" className="block"><Row left={<RowIcon bg="#FFF4DB" fg="#B7700B"><CalendarClock size={19} /></RowIcon>} title="Contas fixas" right={<span className="flex items-center gap-1 text-[14px] text-muted">{recurrings.length}{chevron}</span>} /></Link>
@@ -78,7 +78,7 @@ export default function Perfil() {
         </Section>
       )}
 
-      <Section title="Privacidade e avisos">
+      <Section tour="privacidade" title="Privacidade e avisos">
         <Group>
           <Row onClick={() => setHidden(!hidden)} left={<RowIcon bg="#EEF1EE" fg="#4E5A53"><EyeOff size={19} /></RowIcon>} title="Modo discreto" right={<Switch on={hidden} />} />
           <Row onClick={() => setPinSheet(true)} left={<RowIcon bg="#E8EEFB" fg="#3B5BDB"><Lock size={19} /></RowIcon>} title="Bloqueio com PIN" right={<span className="flex items-center gap-1 text-[14px] text-muted">{hasPin ? "ativo" : "desligado"}{chevron}</span>} />

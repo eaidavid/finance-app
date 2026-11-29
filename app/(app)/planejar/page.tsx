@@ -30,10 +30,12 @@ function Planejar() {
   return (
     <>
       <PageHeader title="Planejar" action={tab !== "orcamento" && <IconButton label="Adicionar" onClick={() => setAdding(true)}><Plus size={21} /></IconButton>} />
-      <Segmented value={tab} onChange={setTab} options={[{ value: "orcamento", label: "Orçamento" }, { value: "metas", label: "Metas" }, { value: "fixas", label: "Fixas" }]} />
-      {tab === "orcamento" && <Orcamento />}
-      {tab === "metas" && <Metas adding={adding} setAdding={setAdding} />}
-      {tab === "fixas" && <Fixas adding={adding} setAdding={setAdding} />}
+      <div data-tour="abas"><Segmented value={tab} onChange={setTab} options={[{ value: "orcamento", label: "Orçamento" }, { value: "metas", label: "Metas" }, { value: "fixas", label: "Fixas" }]} /></div>
+      <div data-tour="conteudo">
+        {tab === "orcamento" && <Orcamento />}
+        {tab === "metas" && <Metas adding={adding} setAdding={setAdding} />}
+        {tab === "fixas" && <Fixas adding={adding} setAdding={setAdding} />}
+      </div>
     </>
   );
 }

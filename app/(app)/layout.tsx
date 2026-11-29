@@ -7,6 +7,7 @@ import { TabBar } from "@/components/tab-bar";
 import { AddSheet } from "@/components/add-sheet";
 import { Toast } from "@/components/ui";
 import { LockGate } from "@/components/lock";
+import { TourHost } from "@/components/tour";
 import { dailyAllowance, spendable } from "@/lib/selectors";
 import { money, today } from "@/lib/format";
 import { notifyBills } from "@/lib/reminders";
@@ -54,6 +55,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <TabBar onAdd={() => setAdding(true)} />
       <AddSheet open={adding} onClose={() => setAdding(false)} />
       <Toast message={toast} />
+      <TourHost />
     </div>
     </LockGate>
   );

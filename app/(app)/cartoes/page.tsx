@@ -21,7 +21,7 @@ export default function Cartoes() {
 
   return (
     <>
-      <PageHeader title="Cartões" action={<IconButton label="Adicionar cartão" onClick={() => setEditing("new")}><Plus size={21} /></IconButton>} />
+      <PageHeader title="Cartões" action={<span data-tour="novo-cartao" className="rounded-2xl"><IconButton label="Adicionar cartão" onClick={() => setEditing("new")}><Plus size={21} /></IconButton></span>} />
 
       {!card ? (
         <Empty icon={<CreditCard size={24} />} title="Nenhum cartão cadastrado"
@@ -29,7 +29,7 @@ export default function Cartoes() {
       ) : (
         <>
           {/* The carousel lives outside the per-card detail, so changing card never resets its scroll. */}
-          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5"
+          <div data-tour="carrossel" className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5"
             onScroll={(e) => {
               const el = e.currentTarget;
               const first = el.firstElementChild as HTMLElement | null;
@@ -93,7 +93,7 @@ function CardDetail({ card, offset, setOffset, onEdit }: { card: Card; offset: n
         <Stat label="Próxima" value={money(next.total, { cents: false })} />
       </div>
 
-      <Section title={`Fatura de ${monthLabel(invoice, false)}`} action={
+      <Section tour="fatura" title={`Fatura de ${monthLabel(invoice, false)}`} action={
         <div className="flex items-center gap-1">
           <button type="button" aria-label="Fatura anterior" onClick={() => setOffset(offset - 1)} className="press grid h-8 w-8 place-items-center rounded-lg bg-surface"><ChevronLeft size={17} /></button>
           <span className="w-16 text-center text-[12px] font-semibold text-muted">{status}</span>

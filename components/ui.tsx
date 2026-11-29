@@ -1,17 +1,18 @@
 "use client";
 
 import { X } from "lucide-react";
+import { TourButton } from "./tour";
 import { useEffect, useState, type ReactNode } from "react";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
+export function PageHeader({ title, action, help = true }: { title: string; action?: ReactNode; help?: boolean }) {
   return (
     <header className="flex items-center justify-between pt-2 pb-4">
       <h1 className="font-display text-[30px] font-bold tracking-tight">{title}</h1>
-      {action}
+      <div className="flex gap-2.5">{help && <TourButton />}{action}</div>
     </header>
   );
 }
@@ -25,9 +26,9 @@ export function IconButton({ children, onClick, label, className }: { children: 
   );
 }
 
-export function Section({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({ title, action, children, className, tour }: { title?: string; action?: ReactNode; children: ReactNode; className?: string; tour?: string }) {
   return (
-    <section className={cx("mt-6", className)}>
+    <section data-tour={tour} className={cx("mt-6", className)}>
       {title && (
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{title}</h2>

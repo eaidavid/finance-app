@@ -6,7 +6,7 @@ import { CARD_COLORS, CategoryIcon } from "@/components/icons";
 import { cx } from "@/components/ui";
 
 const SLIDES = [
-  { title: "Saiba quanto sobra no fim do mês", text: "Entrou, saiu e o que ficou. Sem planilha, sem caderno.", art: <SobrouArt /> },
+  { title: "Saiba quanto pode gastar por dia", text: "O app desconta as contas do mês e mostra o seu limite. Sem caderno.", art: <SobrouArt /> },
   { title: "Lançou, tá anotado", text: "Pix, débito, crédito ou boleto em poucos toques.", art: <LancarArt /> },
   { title: "Fatura e parcela sem susto", text: "Veja a fatura do cartão e quanto já está comprometido.", art: <CartaoArt /> },
 ];

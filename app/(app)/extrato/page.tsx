@@ -65,19 +65,19 @@ export default function Extrato() {
   return (
     <>
       <PageHeader title="Extrato" action={
-        <IconButton label="Filtros" onClick={() => setFiltering(true)} className="relative">
+        <span data-tour="filtros" className="rounded-2xl"><IconButton label="Filtros" onClick={() => setFiltering(true)} className="relative">
           <SlidersHorizontal size={20} />
           {activeFilters > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{activeFilters}</span>}
-        </IconButton>
+        </IconButton></span>
       } />
 
-      <div className="relative mb-3">
+      <div data-tour="busca" className="relative mb-3">
         <Search size={18} className="absolute top-1/2 left-4 -translate-y-1/2 text-subtle" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar lançamento" className={`${inputClass} pr-11 pl-11`} />
         {query && <button type="button" aria-label="Limpar busca" onClick={() => setQuery("")} className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-muted"><X size={18} /></button>}
       </div>
 
-      <div className="mb-3 flex items-center justify-between rounded-2xl bg-surface px-2 py-2">
+      <div data-tour="mes" className="mb-3 flex items-center justify-between rounded-2xl bg-surface px-2 py-2">
         <button type="button" aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))} className="press grid h-9 w-9 place-items-center rounded-xl text-muted"><ChevronLeft size={20} /></button>
         <span className="font-display text-[16px] font-bold">{monthLabel(month)}</span>
         <button type="button" aria-label="Próximo mês" onClick={() => setMonth(addMonths(month, 1))} className="press grid h-9 w-9 place-items-center rounded-xl text-muted"><ChevronRight size={20} /></button>
@@ -100,7 +100,7 @@ export default function Extrato() {
       {days.map(([date, items]) => {
         const total = items.txs.reduce((sum, t) => sum + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0), 0);
         return (
-          <section key={date} className="mt-5">
+          <section key={date} data-tour={date === days[0][0] ? "lista" : undefined} className="mt-5">
             <div className="mb-2 flex justify-between px-1 text-[14px] font-semibold">
               <span className="text-muted">{dayLabel(date)}</span>
               {items.txs.length > 0 && <span className="text-subtle">{total >= 0 ? "+ " : "− "}{money(Math.abs(total))}</span>}

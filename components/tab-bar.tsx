@@ -20,7 +20,7 @@ export function TabBar({ onAdd }: { onAdd: () => void }) {
       className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto flex h-[68px] max-w-[456px] items-center justify-around rounded-[26px] bg-white/92 px-1.5 shadow-[0_8px_28px_rgba(15,26,20,.12),0_0_0_1px_rgba(15,26,20,.04)] backdrop-blur-xl">
       {TABS.map((tab) =>
         tab === null ? (
-          <button key="add" type="button" onClick={onAdd} aria-label="Lançar"
+          <button key="add" type="button" onClick={onAdd} aria-label="Lançar" data-tour="add"
             className="press grid h-[56px] w-[56px] place-items-center rounded-[19px] bg-brand text-white shadow-[0_8px_18px_rgba(14,124,90,.35)]">
             <Plus size={28} strokeWidth={2.4} />
           </button>

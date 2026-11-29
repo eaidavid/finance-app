@@ -9,6 +9,7 @@ import { budgetStatus, cardSnapshot, dailyAllowance, invoicesDueIn, lastWeek, mo
 import { ProjectedRow, TxRow } from "@/components/tx-row";
 import { Bar, Group, Row, Section, Sheet, cx } from "@/components/ui";
 import { CategoryIcon } from "@/components/icons";
+import { TourButton } from "@/components/tour";
 
 export default function Home() {
   const { profile, transactions, budgets, cards, recurrings, hidden, setHidden } = useFinance();
@@ -51,7 +52,8 @@ export default function Home() {
           <p className="font-display text-[24px] font-bold">{firstName(profile?.name ?? "") || "Olá"}</p>
         </div>
         <div className="flex gap-2.5">
-          <button type="button" aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden(!hidden)} className="press grid h-11 w-11 place-items-center rounded-2xl bg-surface">
+          <TourButton />
+          <button type="button" data-tour="olho" aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden(!hidden)} className="press grid h-11 w-11 place-items-center rounded-2xl bg-surface">
             {hidden ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
           <Link href="/planejar?aba=fixas" aria-label="Contas a pagar" className="press relative grid h-11 w-11 place-items-center rounded-2xl bg-surface">
@@ -64,7 +66,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden rounded-[28px] bg-hero p-5 text-white">
+      <section data-tour="livre" className="relative overflow-hidden rounded-[28px] bg-hero p-5 text-white">
         <span className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-[#1F8A63]/25 blur-2xl" />
         <div className="relative flex items-center justify-between">
           <span className="text-[14px] text-white/70">Livre para gastar</span>
@@ -92,7 +94,7 @@ export default function Home() {
           <Legend color="#69BF98" label="Livre" value={Math.max(plan.free, 0)} />
         </div>
 
-        <div className="relative mt-4 flex items-center gap-3.5 rounded-[20px] bg-white/8 p-3.5">
+        <div data-tour="limite" className="relative mt-4 flex items-center gap-3.5 rounded-[20px] bg-white/8 p-3.5">
           <div className="relative grid h-12 w-12 shrink-0 place-items-center">
             <svg width="48" height="48" viewBox="0 0 36 36" className="absolute inset-0" aria-hidden="true">
               <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="4" />
@@ -154,7 +156,7 @@ export default function Home() {
         </button>
       )}
 
-      <Section title="Últimos 7 dias" action={<span className="text-[12px] font-semibold text-muted">{money(weekTotal, { cents: false })} na semana</span>}>
+      <Section tour="semana" title="Últimos 7 dias" action={<span className="text-[12px] font-semibold text-muted">{money(weekTotal, { cents: false })} na semana</span>}>
         <div className="relative flex h-[132px] items-end gap-2 rounded-[20px] bg-surface px-4 pt-4 pb-3">
           {showLine && <span className="pointer-events-none absolute right-4 left-4 border-t border-dashed border-subtle/60" style={{ bottom: `${12 + 22 + (perDay / weekMax) * 80}px` }} />}
           {week.map((w) => {
@@ -171,7 +173,7 @@ export default function Home() {
       </Section>
 
       {(toPay.length > 0 || invoices.length > 0) && (
-        <Section title={`Ainda a pagar · ${money(plan.toPay, { cents: false })}`}>
+        <Section tour="pagar" title={`Ainda a pagar · ${money(plan.toPay, { cents: false })}`}>
           <Group>
             {invoices.map((inv) => (
               <Link key={inv.card.id} href="/cartoes" className="block">
