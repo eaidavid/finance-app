@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/instrument-sans";
+
+/* Linho: off-white ground, near-black hero, emerald as the one accent. */
+:root {
+  --bg: #F6F7F5;
+  --surface: #FFFFFF;
+  --ink: #0F1A14;
+  --muted: #66736B;
+  --subtle: #9AA49D;
+  --line: #E3E7E3;
+  --soft: #EEF1EE;
+  --brand: #0E7C5A;
+  --brand-soft: #E6F4ED;
+  --negative: #D9442E;
+  --hero: #0F1A14;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-negative: var(--negative);
+  --color-hero: var(--hero);
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Sans Variable", "Inter Variable", system-ui, sans-serif;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Native feel: no text selection on controls, instant press feedback. */
+button, a, [role="button"] { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.press { transition: transform 120ms ease, opacity 120ms ease; }
+.press:active { transform: scale(0.97); opacity: 0.85; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+input, select, textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-sheet { animation: sheet-in 260ms cubic-bezier(.2,.8,.2,1); }
+.animate-fade { animation: fade-in 200ms ease; }
+@media (prefers-reduced-motion: reduce) { .animate-sheet, .animate-fade, .press { animation: none; transition: none; } }

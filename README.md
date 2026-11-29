@@ -1,166 +1,40 @@
 # Finança
 
-App de finanças pessoais em português, com foco em **economizar**: mostra quanto sobrou no mês,
-quanto da renda você está guardando, onde dá para cortar e como chegar nas suas metas.
+App de finanças pessoais para quem é CLT, PJ ou os dois e quer largar o caderno.
+Funciona no navegador e pode ser instalado no celular como app (PWA).
 
-Baseado no [Sure](https://github.com/we-promise/sure) (fork comunitário do Maybe Finance), sob a
-licença AGPL-3.0. Veja `NOTICE.md`.
+## O que tem
 
-## O que muda em relação ao Sure
+- **Lançar** gastos e receitas em poucos toques: valor, categoria brasileira e forma de pagamento
+  (Pix, débito, crédito, boleto, dinheiro).
+- **Cartões**: fatura pelo dia de fechamento, vencimento, limite disponível e compras parceladas.
+- **Planejar**: limite por categoria no mês, metas (reserva de emergência, viagem...) e contas fixas
+  com aviso de vencimento.
+- **Renda CLT e PJ**: salário ou pró-labore como entrada fixa, categorias de 13º, férias, notas e DAS.
 
-- **Visual Linho**: fundo off-white, verde-esmeralda como cor de destaque, tipografia Inter e
-  Instrument Sans, cartão principal escuro. Tudo definido em `design/tokens/sure.tokens.json`.
-- **Início no estilo app**: cartão de saldo com gráfico, ações rápidas, resumo do mês e últimas movimentações.
-- **Brasil por padrão**: português, real (R$), datas dd/mm/aaaa e fuso de São Paulo para novas
-  famílias (ajustável pelas variáveis `DEFAULT_CURRENCY`, `DEFAULT_LOCALE`, `DEFAULT_COUNTRY`,
-  `DEFAULT_DATE_FORMAT` e `DEFAULT_TIMEZONE`).
+## Tecnologia
+
+- Next.js 16 (App Router) com Tailwind CSS 4, hospedado na Vercel (região São Paulo, `gru1`).
+- Supabase: login por e-mail e senha, Postgres e Row Level Security (cada usuário só acessa os
+  próprios dados). O esquema e a função de cadastro inicial estão nas migrações do projeto Supabase.
+- Os dados do usuário carregam uma vez e ficam em memória (`lib/store.tsx`), então a troca de aba
+  é instantânea.
 
 ## Rodando localmente
 
-Requisitos: Ruby (versão em `.ruby-version`), Node 22, PostgreSQL 16 e Redis.
+Crie `.env.local` com as variáveis do projeto Supabase:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<projeto>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<chave publicável>
+```
 
 ```bash
-cp .env.local.example .env.local   # ajuste POSTGRES_USER / POSTGRES_PASSWORD
-bin/setup
-bin/dev
+npm install
+npm run dev
 ```
 
-Acesse http://localhost:3000. Para ver o app com dados de exemplo: `bin/rails demo_data:default`
-(usuário `user@example.com`, senha `Password1!`).
+## Histórico
 
-## Segurança
-
-Herdada do Sure e verificada a cada mudança: senhas com bcrypt, verificação em duas etapas (TOTP)
-e chaves de acesso (passkeys), limite de tentativas de login (rack-attack), dados pessoais
-criptografados no banco (Active Record Encryption) e análise estática com Brakeman.
-
----
-
-[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/we-promise/sure)
-[![View performance data on Skylight](https://badges.skylight.io/typical/s6PEZSKwcklL.svg)](https://oss.skylight.io/app/applications/s6PEZSKwcklL)
-[![Dosu](https://raw.githubusercontent.com/dosu-ai/assets/main/dosu-badge.svg)](https://app.dosu.dev/a72bdcfd-15f5-4edc-bd85-ea0daa6c3adc/ask)
-[![Pipelock Security Scan](https://github.com/we-promise/sure/actions/workflows/pipelock.yml/badge.svg)](https://github.com/we-promise/sure/actions/workflows/pipelock.yml)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/we-promise/sure/main/docs/screenshots/dashboard-dark.webp">
-  <img alt="The Sure dashboard in two columns (cashflow, net worth, spending and outflows) beside the AI assistant answering a question about savings" src="https://raw.githubusercontent.com/we-promise/sure/main/docs/screenshots/dashboard-light.webp">
-</picture>
-
-<p align="center">
-  <!-- Keep these links. Translations will automatically update with the README. -->
-  <a href="https://readme-i18n.com/de/we-promise/sure">Deutsch</a> | 
-  <a href="https://readme-i18n.com/es/we-promise/sure">Español</a> | 
-  <a href="https://readme-i18n.com/fr/we-promise/sure">Français</a> | 
-  <a href="https://readme-i18n.com/ja/we-promise/sure">日本語</a> | 
-  <a href="https://readme-i18n.com/ko/we-promise/sure">한국어</a> | 
-  <a href="https://readme-i18n.com/pt/we-promise/sure">Português</a> | 
-  <a href="https://readme-i18n.com/ru/we-promise/sure">Русский</a> | 
-  <a href="https://readme-i18n.com/zh/we-promise/sure">中文</a>
-</p>
-
-# Sure: The personal finance app for everyone
-
-<b>Get
-involved: [Discord](https://discord.gg/36ZGBsxYEK) • [Website](https://sure.am) • [Issues](https://github.com/we-promise/sure/issues)</b>
-
-> [!IMPORTANT]
-> This repository is a community fork of the now-abandoned Maybe Finance project. <br />
-> Learn more in their [final release](https://github.com/maybe-finance/maybe/releases/tag/v0.6.0) doc.
-
-## Backstory
-
-The [Maybe Finance](https://github.com/maybe-finance/maybe) (archived/abandoned repo) team spent most of 2021–2022 building a full-featured personal finance and wealth management app. It even included an “Ask an Advisor” feature that connected users with a real CFP/CFA — all included with your subscription.
-
-The business end of things didn't work out, and so they stopped developing the app in mid-2023.
-
-After spending nearly $1 million on development (employees, contractors, data providers, infra, etc.), the team open-sourced the app. Their goal was to let users self-host it for free — and eventually launch a hosted version for a small fee.
-
-They actually did launch that hosted version … briefly.
-
-That also didn’t work out — at least not as a sustainable B2C business — so now here we are: hosting a community-maintained fork to keep the codebase alive and see where this can go next.
-
-Join us!
-
-## Hosting Sure
-
-Sure is a fully working personal finance app that can be [self hosted with Docker](docs/hosting/docker.md).
-Sure can be accessed from a browser, the macOS desktop app, the mobile app, API
-clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
-
-## Forking and Attribution
-
-This repo is a community fork of the archived Maybe Finance repo.
-You’re free to fork it under the AGPLv3 license — but we’d love it if you stuck around and contributed here instead.
-
-To stay compliant and avoid trademark issues:
-
-- Be sure to include the original [AGPLv3 license](https://github.com/maybe-finance/maybe/blob/main/LICENSE) and clearly state in your README that your fork is based on Maybe Finance but is **not affiliated with or endorsed by** Maybe Finance Inc.
-- "Maybe" is a trademark of Maybe Finance Inc. and therefore, use of it is NOT allowed in forked repositories (or the logo)
-
-## Performance Issues
-
-With data-heavy apps, inevitably, there are performance issues. We've set up a public dashboard showing the problematic requests seen on the demo site, along with the stacktraces to help debug them.
-
-[https://www.skylight.io/app/applications/s6PEZSKwcklL/recent/6h/endpoints](https://oss.skylight.io/app/applications/s6PEZSKwcklL/recent/6h/endpoints)
-
-Any contributions that help improve performance are very much welcome.
-
-## Local Development Setup
-
-**If you are trying to _self-host_ the app, [read this guide to get started](docs/hosting/docker.md).**
-
-The instructions below are for developers to get started with contributing to the app.
-
-### Requirements
-
-- See `.ruby-version` file for required Ruby version
-- PostgreSQL >9.3 (latest stable version recommended)
-- Redis > 5.4 (latest stable version recommended)
-
-### Getting Started
-```sh
-cd sure
-cp .env.local.example .env.local
-bin/setup
-bin/dev
-
-# Optionally, load demo data
-rake demo_data:default
-```
-
-Visit http://localhost:3000 to view the app.
-
-If you loaded the optional demo data, log in with these credentials:
-
-- Email: `user@example.com`
-- Password: `Password1!`
-
-For further instructions, see guides below.
-
-### Setup Guides
-
-- [Mac dev setup](https://github.com/we-promise/sure/wiki/Mac-Dev-Setup-Guide)
-- [Linux dev setup](https://github.com/we-promise/sure/wiki/Linux-Dev-Setup-Guide)
-- [Windows dev setup](https://github.com/we-promise/sure/wiki/Windows-Dev-Setup-Guide)
-- Dev containers - visit [this guide](https://code.visualstudio.com/docs/devcontainers/containers)
-
-### One-click Install
-
-Render expects each button target branch to have a `render.yaml` at the repository root. The branch-ready Blueprint files live in `branches/<branch-name>/render.yaml` in a separate repo and can be copied to each corresponding branch root.
-
-| Option | What it deploys | `latest` | `stable` |
-| --- | --- | --- | --- |
-| **Sure - No AI** | Sure web, Sidekiq worker, Render Postgres, and Render Key Value. AI tokens are intentionally blank. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-no-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-no-ai) |
-| **Sure - Simple AI** | Sure with OpenAI-backed AI settings, pgvector-ready Postgres, Sidekiq, and Render Key Value. Render prompts for the OpenAI token. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-simple-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-simple-ai) |
-| **Sure - External AI** | Sure with external assistant settings plus AlphaClaw, which manages the OpenClaw gateway on Render. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-external-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-external-ai) |
-
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=sure)
-
-[![Deploy on Hostim](https://hostim.dev/img/deploy-button.svg)](https://console.hostim.dev/dashboard?preview=1&modal=1&template=sure)
-
-## License and Trademarks
-
-Maybe and Sure are both distributed under
-an [AGPLv3 license](https://github.com/we-promise/sure/blob/main/LICENSE).
-- "Maybe" is a trademark of Maybe Finance, Inc.
-- "Sure" is not, and refers to this community fork.
+A primeira versão era um fork do Sure (Maybe Finance) em Rails. Ela continua no histórico do git;
+este app foi reescrito do zero para ser leve, nativo no celular e brasileiro.

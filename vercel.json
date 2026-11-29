@@ -1,20 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "web": {
-      "runtime": "container",
-      "root": "./",
-      "entrypoint": "Dockerfile"
-    }
-  },
-  "rewrites": [
-    { "source": "/(.*)", "destination": { "service": "web" } }
-  ],
-  "daemons": {
-    "worker": {
-      "root": "./",
-      "entrypoint": "Dockerfile.worker",
-      "instances": { "gru1": 1 }
-    }
-  }
+  "framework": "nextjs",
+  "regions": ["gru1"]
 }
