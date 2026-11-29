@@ -14,8 +14,21 @@ fi
 # variable names. Map them to the ones the app reads, without overriding
 # anything set explicitly. libpq rejects the pooler's extra query parameters,
 # so only the TLS requirement is kept.
-if [ -z "${DATABASE_URL}" ] && [ -n "${POSTGRES_URL_NON_POOLING}" ]; then
-  export DATABASE_URL="${POSTGRES_URL_NON_POOLING%%\?*}?sslmode=require"
+#
+# Web instances scale out, so they use the transaction pooler (POSTGRES_URL),
+# which has no small client cap but cannot hold prepared statements or
+# session advisory locks. The single worker uses the session connection
+# (POSTGRES_URL_NON_POOLING): its jobs take session advisory locks, and it
+# runs schema changes.
+if [ -n "${POSTGRES_URL_NON_POOLING}" ]; then
+  export DATABASE_MIGRATION_URL="${POSTGRES_URL_NON_POOLING%%\?*}?sslmode=require"
+fi
+if [ -z "${DATABASE_URL}" ]; then
+  if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ] && [ -n "${POSTGRES_URL}" ]; then
+    export DATABASE_URL="${POSTGRES_URL%%\?*}?sslmode=require&prepared_statements=false&advisory_locks=false"
+  elif [ -n "${DATABASE_MIGRATION_URL}" ]; then
+    export DATABASE_URL="${DATABASE_MIGRATION_URL}"
+  fi
 fi
 if [ -z "${REDIS_URL}" ] && [ -n "${KV_URL}" ]; then
   export REDIS_URL="${KV_URL}"
@@ -25,13 +38,13 @@ fi
 # within a short startup window, so DB_PREPARE_IN_WORKER=true moves schema
 # setup and migrations to the single, long-running worker instead.
 if [ "${DB_PREPARE_IN_WORKER}" == "true" ] && [ "${1}" == "bundle" ] && [ "${3}" == "sidekiq" ]; then
-  ./bin/rails db:prepare
+  DATABASE_URL="${DATABASE_MIGRATION_URL:-$DATABASE_URL}" ./bin/rails db:prepare
 fi
 
 # If running the rails server then create or migrate existing database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   if [ "${DB_PREPARE_IN_WORKER}" != "true" ]; then
-    ./bin/rails db:prepare
+    DATABASE_URL="${DATABASE_MIGRATION_URL:-$DATABASE_URL}" ./bin/rails db:prepare
   fi
 
   # Record which version migrated the database so the backup sidecar
