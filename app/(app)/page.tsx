@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Bell, CreditCard, Target, Wallet } from "lucide-react";
+import { Bell, CreditCard, Target, Wallet } from "lucide-react";
 import { useFinance } from "@/lib/store";
 import { daysLeftInMonth, firstName, greeting, money, moneyParts, monthKey, monthLabel, shortDate, today } from "@/lib/format";
 import { budgetStatus, cardSnapshot, invoicesDueIn, monthSummary, spendable } from "@/lib/selectors";
@@ -19,9 +19,18 @@ export default function Home() {
   const invoices = invoicesDueIn(cards, transactions, month).filter((i) => i.due >= today());
   const days = daysLeftInMonth();
   const recent = transactions.filter((t) => t.date <= today()).slice(0, 5);
-  const [big, cents] = moneyParts(summary.left);
-  const d = new Date();
-  const daysLeft = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
+  const [big, cents] = moneyParts(plan.free);
+  const over = plan.free < 0;
+  const planned = summary.income + plan.toReceive;
+  const scale = Math.max(planned, summary.expense + plan.toPay, 1);
+  const spentW = (summary.expense / scale) * 100;
+  const payW = (plan.toPay / scale) * 100;
+  const freeW = (Math.max(plan.free, 0) / scale) * 100;
+  const spentToday = transactions.filter((t) => t.type === "expense" && t.date === today()).reduce((a, t) => a + t.amount, 0);
+  const perDay = Math.max(plan.free + spentToday, 0) / days;
+  const todayLeft = perDay - spentToday;
+  const todayOver = todayLeft < 0;
+  const todayPct = perDay > 0 ? spentToday / perDay : spentToday > 0 ? 1 : 0;
   const card = cards[0];
   const snap = card ? cardSnapshot(card, transactions) : null;
 
@@ -43,39 +52,51 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="rounded-[26px] bg-hero p-5 text-white">
-        <div className="flex items-center justify-between">
-          <span className="text-[14px] text-white/70">Sobrou em {monthLabel(month, false)}</span>
+      <section className="relative overflow-hidden rounded-[28px] bg-hero p-5 text-white">
+        <span className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-[#1F8A63]/25 blur-2xl" />
+        <div className="relative flex items-center justify-between">
+          <span className="text-[14px] text-white/70">Livre para gastar</span>
           <span className="rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-semibold">
-            {daysLeft === 0 ? "último dia" : daysLeft === 1 ? "falta 1 dia" : `faltam ${daysLeft} dias`}
+            {days === 1 ? "último dia" : `faltam ${days} dias`}
           </span>
         </div>
-        <p className="font-display mt-1.5 mb-3.5 text-[38px] font-bold tracking-tight">
-          {summary.left < 0 && "−"}{big.replace("-", "")}<span className="text-white/45">{cents}</span>
+        <p className={`font-display relative mt-1 text-[40px] leading-tight font-bold tracking-tight ${over ? "text-[#FF9C8A]" : ""}`}>
+          {over && "−"}{big.replace("-", "")}<span className="text-white/45">{cents}</span>
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-white/8 px-3 py-2.5">
-            <p className="flex items-center gap-1.5 text-[12px] text-white/70"><ArrowDownLeft size={14} color="#69BF98" strokeWidth={2.4} />Entrou</p>
-            <p className="mt-0.5 text-[17px] font-bold">{money(summary.income, { cents: false })}</p>
+        <p className="relative text-[13px] text-white/60">
+          {over ? "Os compromissos do mês passaram da renda" : planned > 0 ? `de ${money(planned, { cents: false })} de renda em ${monthLabel(month, false)}` : "Cadastre sua renda em Planejar › Fixas"}
+        </p>
+
+        <div className="relative mt-4 flex h-2.5 gap-1 overflow-hidden rounded-full bg-white/10">
+          {spentW > 0 && <span className="rounded-full bg-[#F08C7A]" style={{ width: `${spentW}%` }} />}
+          {payW > 0 && <span className="rounded-full bg-[#F2C14E]" style={{ width: `${payW}%` }} />}
+          {freeW > 0 && <span className="rounded-full bg-[#69BF98]" style={{ width: `${freeW}%` }} />}
+        </div>
+        <div className="relative mt-2.5 grid grid-cols-3 text-[12px]">
+          <Legend color="#F08C7A" label="Gastou" value={summary.expense} />
+          <Legend color="#F2C14E" label="A pagar" value={plan.toPay} />
+          <Legend color="#69BF98" label="Livre" value={Math.max(plan.free, 0)} />
+        </div>
+
+        <div className="relative mt-4 flex items-center gap-3.5 rounded-[20px] bg-white/8 p-3.5">
+          <div className="relative grid h-12 w-12 shrink-0 place-items-center">
+            <svg width="48" height="48" viewBox="0 0 36 36" className="absolute inset-0" aria-hidden="true">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="4" />
+              <circle cx="18" cy="18" r="15" fill="none" stroke={todayOver ? "#FF9C8A" : "#69BF98"} strokeWidth="4" strokeLinecap="round"
+                strokeDasharray={`${Math.min(todayPct, 1) * 94.2} 100`} transform="rotate(-90 18 18)" />
+            </svg>
+            <Wallet size={18} className="text-white/80" />
           </div>
-          <div className="rounded-2xl bg-white/8 px-3 py-2.5">
-            <p className="flex items-center gap-1.5 text-[12px] text-white/70"><ArrowUpRight size={14} color="#F08C7A" strokeWidth={2.4} />Saiu</p>
-            <p className="mt-0.5 text-[17px] font-bold">{money(summary.expense, { cents: false })}</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] text-white/60">{todayOver ? "Passou do limite de hoje" : "Hoje ainda dá pra gastar"}</p>
+            <p className="font-display text-[22px] leading-tight font-bold">{money(Math.abs(todayLeft), { cents: false })}</p>
+          </div>
+          <div className="text-right text-[12px] text-white/60">
+            <p>gastou hoje</p>
+            <p className="text-[14px] font-semibold text-white">{money(spentToday, { cents: false })}</p>
           </div>
         </div>
       </section>
-
-      <div className="mt-3 flex items-center gap-3.5 rounded-[20px] bg-surface p-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-soft text-brand"><Wallet size={22} /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-muted">Pode gastar até o fim do mês</p>
-          <p className={`font-display text-[22px] font-bold ${plan.free < 0 ? "text-negative" : ""}`}>{money(plan.free)}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-[13px] text-muted">por dia</p>
-          <p className="font-display text-[18px] font-bold">{plan.free > 0 ? money(plan.free / days, { cents: false }) : "R$ 0"}</p>
-        </div>
-      </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <Link href="/cartoes" className="press rounded-[20px] bg-surface p-3.5">
@@ -85,6 +106,12 @@ export default function Home() {
           </div>
           <p className="mt-2.5 truncate text-[13px] text-muted">{card ? `Fatura ${card.name}` : "Cartão de crédito"}</p>
           <p className="font-display text-[19px] font-bold">{snap ? money(snap.total) : "Adicionar"}</p>
+          {snap && card.credit_limit > 0 && (
+            <>
+              <div className="mt-2"><Bar value={snap.committed / card.credit_limit} danger={snap.committed > card.credit_limit} /></div>
+              <p className="mt-1.5 text-[12px] text-muted">{money(snap.available, { cents: false })} disponível</p>
+            </>
+          )}
         </Link>
         <Link href="/planejar" className="press rounded-[20px] bg-surface p-3.5">
           <div className="flex items-center justify-between">
@@ -132,5 +159,14 @@ export default function Home() {
         )}
       </Section>
     </>
+  );
+}
+
+function Legend({ color, label, value }: { color: string; label: string; value: number }) {
+  return (
+    <div className="min-w-0">
+      <p className="flex items-center gap-1.5 text-white/60"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{label}</p>
+      <p className="mt-0.5 truncate text-[14px] font-semibold">{money(value, { cents: false })}</p>
+    </div>
   );
 }

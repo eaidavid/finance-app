@@ -99,7 +99,7 @@ export function ProjectedRow({ item }: { item: Projected }) {
     <Row
       left={<span className="opacity-70"><CategoryIcon icon={cat?.icon ?? "receipt"} color={cat?.color ?? "amber"} size={38} /></span>}
       title={r.description}
-      subtitle={<span className={cx(item.overdue && "font-semibold text-negative")}>{item.overdue ? `atrasado · ${shortDate(item.date)}` : `previsto · ${dayLabel(item.date)}`} · {money(r.amount)}</span>}
+      subtitle={<span className={cx(item.overdue && "font-semibold text-negative")}>{item.overdue ? "atrasado · " : ""}{shortDate(item.date)} · {money(r.amount)}</span>}
       right={actionable ? (
         <button type="button" disabled={busy}
           onClick={async () => {
