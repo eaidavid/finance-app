@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Field, Segmented, inputClass } from "@/components/ui";
@@ -20,6 +20,13 @@ export default function Entrar() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    // Read after hydration: this page is prerendered without query params.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setConfirmed(new URLSearchParams(window.location.search).has("confirmado"));
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,7 +35,7 @@ export default function Entrar() {
     const supabase = createClient();
     const result = mode === "entrar"
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/` } });
+      : await supabase.auth.signUp({ email, password, options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/confirmar` } });
     if (result.error) {
       setError(ERRORS[result.error.message] ?? (result.error.message.includes("Password") ? "A senha precisa ter pelo menos 6 caracteres." : "Não deu certo. Tente de novo."));
       setBusy(false);
@@ -73,6 +80,7 @@ export default function Entrar() {
             </button>
           </div>
         </Field>
+        {confirmed && !error && <p className="rounded-2xl bg-brand-soft px-4 py-3 text-[14px] font-semibold text-brand">E-mail confirmado. Entre com sua senha.</p>}
         {error && <p className="text-[14px] font-semibold text-negative">{error}</p>}
         <Button type="submit" disabled={busy} className="mt-2">{busy ? "Aguarde..." : mode === "entrar" ? "Entrar" : "Criar conta"}</Button>
       </form>
